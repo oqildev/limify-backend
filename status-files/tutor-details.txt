@@ -1,0 +1,337 @@
+1) Sahifa “Data Map” (UI bloklar bo‘yicha)
+
+Quyida har bir UI blok uchun: manba endpoint(lar), kerakli maydonlar, hisoblash qoidalari.
+
+A. Header (profil “card”)
+
+Endpoint: GET /v1/tutors/{id} (public profil)
+Kerakli maydonlar:
+
+id, fullName, avatarUrl, isVerified (KYC yoki moderator tasdiqlovi)
+
+headline (qisqa ixtisos: “Matematika va fizika o’qituvchisi”)
+
+location (shahar, mamlakat, tz)
+
+responseTimeMinutes (o‘rtacha javob vaqti)
+
+languages[] (kod+label, masalan: uzbek(native), russian(fluent), english(advanced))
+
+stats: ratingAvg, reviewsCount, lessonsCount, studentsCount, yearsExperience
+
+badges[] (masalan, “Verified”)
+
+isOnline (presence heartbeat’dan)
+
+media.cover? (ixtiyoriy)
+
+Hisoblash:
+ratingAvg va reviewsCount denormalizatsiya qilib tutors jadvalida saqlanadi; review yozilganda signal bilan yangilanadi. isOnline — Redis TTL presence (POST /v1/tutors/me/presence) orqali. (Presence oqimi oldin kelishilgan.)
+
+B. Book Lesson (sidebar)
+
+Endpoints:
+
+Fan tanlash uchun: GET /v1/tutors/{id} → subjects[] (har biri: subjectSlug, title, hourlyRateUzs)
+
+Yaqqol slot/vaqt: GET /v1/tutors/{id}/availability?dateFrom=&dateTo=&slotMinutes=30 (today→7d) → nextSlotUtc ni server hisoblab qaytaradi
+
+Bron qilish: POST /v1/bookings (trial yoki regular) + to‘lov oqimi
+
+Kerakli maydonlar (UI):
+
+subjects[] tanlovi
+
+nextAvailable.utc, nextAvailable.localTzLabel
+
+CTA narxlari: trialPriceUzs (30 daqiqa), regularPriceUzs (60 daqiqa) — config’dan hisoblanadi: trialPrice = hourlyRate * (trialMinutes/60)
+
+canMessage (agar auth bo‘lsa → “Send Message” ni ko‘rsatish)
+
+Paketlar: packageDeals[] (5/10/20 lessons + discount → quyida)
+
+C. About (bio)
+
+Endpoint: GET /v1/tutors/{id}
+Maydonlar: bio (short/long), readMoreAvailable (front uchun uzun bio flag)
+
+D. Subjects & Pricing
+
+Endpoint: GET /v1/tutors/{id}
+Maydonlar (har kartochka):
+subjectSlug, title, hourlyRateUzs, delivery (online, offline, both), gradeRange (masalan, “8–11 sinf”), labels[] (badge).
+
+E. Teaching Levels & Exam Preparation (taglar)
+
+Endpoint: GET /v1/tutors/{id}
+Maydonlar: teachingLevels[] (A1–C2, “Boshlang’ich”, “O’rta maktab”, …), examPrep[] (IELTS/DTM/SAT…)
+
+F. Education & Qualifications
+
+Endpoint: GET /v1/tutors/{id}
+Maydonlar:
+
+education[]: {degree, field?, orgName, period: {fromYear,toYear}, verification: verified|pending|rejected}
+
+certifications[]: {title, issuer, year?, verification}
+(TZ’da KYC va verificationlar mavjud, shu statuslar bilan moslab saqlanadi. )
+
+G. Reviews (summary + list)
+
+Endpoints:
+
+Summary: GET /v1/tutors/{id}/reviews/summary → {avg, total, counts: {5,4,3,2,1}}
+
+List: GET /v1/tutors/{id}/reviews?rating=&cursor=&limit= (reply qo‘llab-quvvatlanadi)
+
+Maydonlar (list item):
+student: {id, name, avatar}, subject, totalLessonsWithTutor, createdAt, rating, comment, helpfulCount, tutorReply?.
+
+H. Teaching Materials & Sample
+
+Endpoints:
+
+Intro video: GET /v1/tutors/{id} → introVideo: {url, duration, thumbUrl}
+
+Resources: GET /v1/tutors/{id}/resources → fayllar ro‘yxati (title, type: pdf|video|link, size, downloadUrl/streamUrl)
+
+Tutor upload (dashboard): S3 presign endpoints (private/public)
+
+I. Package Deals (5/10/20)
+
+Endpoint: GET /v1/tutors/{id} → packages[]
+Hisob:
+
+base = hourlyRateUzs
+
+minutesPerLesson=60 (config), discount% per-package (7/10/20 — UIdagi kabi)
+
+Fieldlar: {lessonsCount, pricePerLessonUzs, discountPercent, totalUzs}
+(MVP’da paketlar shunchaki “bundle checkout” bo‘lib, POST /v1/bookings + quantity yoki alohida POST /v1/packages/checkout qilib ketish mumkin; MVP uchun ko‘rsatkich sifatida profilga qo‘yamiz.)
+
+2) Public profil kontrakti (bitta chaqiriqda hammasi)
+
+GET /v1/tutors/{id} → 200 OK
+
+{
+  "id": "tut_8f3c...",
+  "fullName": "Aziz Karimov",
+  "avatarUrl": "https://cdn/.../aziz.jpg",
+  "headline": "Matematika va fizika o‘qituvchisi",
+  "location": { "city": "Toshkent", "country": "O‘zbekiston", "tz": "Asia/Tashkent" },
+  "isVerified": true,
+  "isOnline": false,
+  "languages": [
+    { "code": "uz", "label": "O‘zbek", "proficiency": "native" },
+    { "code": "ru", "label": "Rus", "proficiency": "fluent" },
+    { "code": "en", "label": "Ingliz", "proficiency": "advanced" }
+  ],
+  "stats": {
+    "ratingAvg": 4.9,
+    "reviewsCount": 127,
+    "lessonsCount": 2450,
+    "studentsCount": 89,
+    "yearsExperience": 10
+  },
+  "bio": "Men 10 yildan ortiq tajribaga ega ...",
+  "subjects": [
+    {
+      "subjectSlug": "mathematics",
+      "title": "Matematika",
+      "hourlyRateUzs": 75000,
+      "delivery": "both",
+      "gradeRange": "barcha darajalar",
+      "labels": ["Online/Offline"]
+    },
+    {
+      "subjectSlug": "physics",
+      "title": "Fizika",
+      "hourlyRateUzs": 80000,
+      "delivery": "both",
+      "gradeRange": "8–11 sinf",
+      "labels": ["Online/Offline"]
+    },
+    {
+      "subjectSlug": "higher-math",
+      "title": "Oliy matematika",
+      "hourlyRateUzs": 100000,
+      "delivery": "online",
+      "gradeRange": "Universitet"
+    }
+  ],
+  "pricing": {
+    "trialMinutes": 30,
+    "trialPriceUzs": 25000,
+    "regularMinutes": 60,
+    "regularPriceUzs": 75000
+  },
+  "packages": [
+    { "lessonsCount": 5, "discountPercent": 7,  "pricePerLessonUzs": 70000, "totalUzs": 350000 },
+    { "lessonsCount": 10,"discountPercent": 10, "pricePerLessonUzs": 67500, "totalUzs": 675000 },
+    { "lessonsCount": 20,"discountPercent": 20, "pricePerLessonUzs": 60000, "totalUzs": 1200000 }
+  ],
+  "availabilityPreview": {
+    "nextSlotUtc": "2025-10-05T10:00:00Z",
+    "slotMinutes": 30
+  },
+  "teachingLevels": ["Boshlang‘ich","O‘rta maktab","Yuqori sinf","Universitet","IELTS/TOEFL"],
+  "examPrep": ["DTM","Grant imtihonlari","Olimpiada","SAT Math"],
+  "education": [
+    { "degree": "Magistr — Matematika", "orgName": "Toshkent Davlat Univ.", "period": {"fromYear":2012,"toYear":2014}, "verification":"verified" },
+    { "degree": "Bakalavr — Amaliy matematika", "orgName": "Toshkent Davlat Univ.", "period": {"fromYear":2008,"toYear":2012}, "verification":"verified" }
+  ],
+  "certifications": [
+    { "title":"TESOL Sertifikati", "issuer":"Cambridge Assessment", "year":2020, "verification":"verified" },
+    { "title":"Google Educator Level 1", "issuer":"Google for Education", "year":2021, "verification":"verified" },
+    { "title":"Advanced Mathematics Teaching", "issuer":"O‘zbekiston Ta’lim Vazirligi", "year":2019, "verification":"pending" }
+  ],
+  "media": {
+    "introVideo": { "url":"https://cdn/.../intro.mp4", "durationSec": 120, "thumbUrl":"https://cdn/.../intro.jpg" }
+  }
+}
+
+
+Eslatma: trialPriceUzs backendda hourlyRateUzs * (trialMinutes/60) formulaga ko‘ra hisoblanadi. Slotlarni real tekshirish uchun alohida /availability chaqiriladi. (Availability API va Booking oqimi TZ’da belgilangan. )
+
+3) Qo‘shimcha endpointlar (Tutor Details sahifasi chaqiradigan)
+
+Availability (public)
+GET /v1/tutors/{id}/availability?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&slotMinutes=30
+→ { "timeZone":"Asia/Tashkent","slots":[{"start":"2025-10-05T09:00:00Z","end":"2025-10-05T09:30:00Z"}] }
+Server: weekly template + exceptions + existing bookings bilan to‘qnashuvni chiqarib tashlab, bo‘sh slotlarni qaytaradi.
+
+Reviews summary
+GET /v1/tutors/{id}/reviews/summary
+→ { "avg": 4.9, "total": 127, "counts": {"5": 104,"4": 18,"3": 3,"2": 1,"1": 1} }
+
+Reviews list
+GET /v1/tutors/{id}/reviews?rating=&cursor=&limit=10
+→ Cursor pagination (RFC7807 error format). Tutor reply uchun: POST /v1/reviews/{id}/reply.
+
+Teaching resources
+GET /v1/tutors/{id}/resources
+→ [{"id":"res_...","title":"Algebra formulalar","type":"pdf","size":234567,"downloadUrl":"..."},{"id":"...","type":"video","streamUrl":"..."}]
+Upload oqimi tutor dashboard’da S3 presign orqali: POST /v1/conversations/{conversation_id}/attachments/presign yoki POST /v1/tutors/kyc/presign kabi (biz resurslar uchun POST /v1/tutors/me/resources/presign qo‘shamiz). (Presign oqimi S3 uchun allaqachon bor. )
+
+Booking create (trial/regular)
+POST /v1/bookings
+Body: { "tutorId":"...", "subjectSlug":"mathematics", "type":"trial|regular", "startAtUTC":"...", "notes":"" }
+Idempotency: Idempotency-Key header. Status: pending_payment → payment intent → webhook → paid/confirmed.
+
+Message CTA
+POST /v1/conversations → { tutorId } (agar mavjud bo‘lsa, borini qaytaradi). Chat WS integratsiya keyin.
+
+4) Backend Flow (sahifa yuklanganda)
+
+Parallel fetch (3–4 chaqiriq):
+
+/v1/tutors/{id} — profil, subjects, pricing, packages, bio, media, education, certifications, levels, examPrep.
+
+/v1/tutors/{id}/reviews/summary — reyting histogramma.
+
+/v1/tutors/{id}/availability?dateFrom=today&dateTo=+7d&slotMinutes=30 — nextSlotUtc ni aniqlash.
+
+(ixtiyoriy) /v1/tutors/{id}/resources — materiallar.
+
+Kesh va denormalizatsiya:
+
+tutor_profile:{id} (60s) — profil og‘ir emas, lekin hisoblar bor (trialPrice, packages).
+
+reviews_summary:{id} (5m) — har yangi reviewda invalidation.
+
+availability:{id}:{range} (15–30s) — slotlar tez-tez o‘zgarishi mumkin.
+
+isOnline — Redis TTL (presence).
+
+Ruxsatlar:
+
+Profil — public (AllowAny), faqat status in (approved, under_review) ko‘rsatiladi.
+
+Resources — public linklar (CDN) yoki gated (faqat studentlar uchun) — MVP’da public preview mumkin.
+
+Booking — IsAuthenticated + biznes qoidalari (trial per tutor limit, overlap check).
+
+Xatoliklar (RFC7807):
+
+BOOKING_CONFLICT, BOOKING_TIME_PASSED, AUTH_REQUIRED va h.k.
+
+5) Model/Hisob-kitob qisqa qoidalar
+
+Trial price = round(hourlyRateUzs * trialMinutes/60) (env: TRIAL_MINUTES=30).
+
+Packages: pricePerLesson = hourlyRateUzs * (1 - discount/100); total = pricePerLesson * lessonsCount.
+
+Rating summary: SELECT rating, COUNT(*) GROUP BY rating (cache).
+
+Next available: /availability dan eng yaqin slotni tanla (>= now, user TZ emas — UTC qaytariladi).
+
+isOnline: tutor:{id}:presence (TTL ~180s); heartbeat POST har 60–90s.
+
+Verification badge: tutor.isVerified (KYC approved yoki moderator tasdiqlagan).
+
+6) DRF uchun qisqa kod namunalari
+
+Serializer (profil public)
+
+# tutors/serializers.py
+class TutorPublicSerializer(serializers.ModelSerializer):
+    languages = LanguageSerializer(many=True)
+    subjects = SubjectPricingSerializer(many=True)
+    media = MediaSerializer()
+    class Meta:
+        model = Tutor
+        fields = ("id","fullName","avatarUrl","headline","location","isVerified",
+                  "isOnline","languages","stats","bio","subjects","pricing",
+                  "packages","availabilityPreview","teachingLevels","examPrep",
+                  "education","certifications","media")
+
+
+Selector (reviews summary)
+
+# reviews/selectors.py
+def get_reviews_summary(tutor_id: str) -> dict:
+    qs = Review.objects.filter(tutor_id=tutor_id).values("rating").annotate(c=Count("id"))
+    total = sum(r["c"] for r in qs)
+    avg = Review.objects.filter(tutor_id=tutor_id).aggregate(a=Avg("rating"))["a"] or 0
+    counts = {str(i): 0 for i in range(1,6)}
+    for r in qs: counts[str(r["rating"])] = r["c"]
+    return {"avg": round(float(avg),1), "total": total, "counts": counts}
+
+
+Availability (slot build)
+
+# availability/services.py
+def build_slots(tutor, date_from, date_to, slot_min=30):
+    # weekly rules + exceptions -> busy (bookings) ni ayirib, bo'sh slotlar
+    # return list[{"start": isoZ, "end": isoZ}]
+    ...
+
+
+Booking create (idempotent)
+
+# booking/views.py
+@action(detail=False, methods=["post"])
+def create(self, request):
+    idem = request.headers.get("Idempotency-Key")
+    with transaction.atomic():
+        # check idem, check trial limit, overlap, price calc
+        ...
+        booking = Booking.objects.create(...)
+    return Response(BookingSerializer(booking).data, status=201)
+
+7) Copilot uchun “yo‘l-yo‘riq” (paste-ready)
+
+/v1/tutors/{id} responseni yuqoridagi JSON aynan shu tuzilma bilan chiqaring. pricing va packages serverda hisoblanadi.
+
+/v1/tutors/{id}/availability haftalik qoidalar + istisnolar + bookinglar bilan tozalangan slotlar ro‘yxatini qaytarsin (UTC).
+
+/v1/tutors/{id}/reviews/summary va /reviews?cursor= ni qo‘shing (cursor-based).
+
+/v1/tutors/{id}/resources ni qo‘shing; dashboard tomonda S3 presign bilan upload.
+
+Booking oqimi: POST /v1/bookings → POST /v1/payments/intent → webhook → confirmed. Idempotency va conflict tekshiruvlarini kiriting.
+
+Kesh: profil (60s), reviews_summary (5m), availability (15–30s).
+
+Errorlar RFC7807 ko‘rinishida; permissionlar AllowAny (profil/availability), IsAuthenticated (booking/message).
+(Mazkur flow TZ va “All Endpoints”dagi tamoyillar bilan mos. )

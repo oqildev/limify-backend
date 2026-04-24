@@ -1,0 +1,549 @@
+{
+	"info": {
+		"name": "Limify - Tutor Onboarding Flow (0→100%)",
+		"description": "Yangi Tutor uchun 0 dan ro‘yxatdan o‘tish → onboarding → profilni maksimal to‘ldirish bo‘yicha Postman flow. Ketma-ketlik: signup → profile_basic → qualification → avatar/video → course create+publish → profile-screen tekshirish.\n\nMuhim eslatmalar:\n- Base URL o‘zgaruvchisi `limify_url` oxiri `/v1/` bilan bo‘lsin. Default: http://localhost:8001/v1/\n- Auth: bu collection Bearer token bilan ishlaydi (`tutor_access_token`).\n- SMS_MODE=mock bo‘lsa `Signup start` javobida `otp.mockCode` keladi va `otp_code` ga avtomatik set bo‘ladi. Real SMS bo‘lsa `otp_code` ni qo‘lda kiriting.\n- Backend onboarding “completed” faqat tutor status `approved` bo‘lganda true bo‘ladi (manual review). Bu flow `under_review` holatiga avtomatik olib boradi.\n- `GET /v1/tutors/me/profile-screen` ichidagi `completeness.percent` 100 bo‘lishi uchun `qualDocs` (sertifikat hujjat) ham kerak, lekin hozircha uni yaratish uchun public API yo‘q (admin/seed orqali qo‘shiladi).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8001/v1/" },
+
+		{ "key": "tutor_phone", "value": "+998901234567" },
+		{ "key": "tutor_password", "value": "Secret123!" },
+		{ "key": "tutor_device_id", "value": "postman-tutor-device" },
+
+		{ "key": "signup_token", "value": "" },
+		{ "key": "otp_code", "value": "" },
+
+		{ "key": "tutor_access_token", "value": "" },
+		{ "key": "tutor_refresh_token", "value": "" },
+		{ "key": "tutor_user_id", "value": "" },
+
+		{ "key": "tutor_first_name", "value": "Ali" },
+		{ "key": "tutor_last_name", "value": "Valiyev" },
+		{ "key": "tutor_email", "value": "ali.tutor@example.com" },
+		{ "key": "tutor_headline", "value": "IELTS / General English tutor" },
+		{ "key": "tutor_experience_years", "value": "3-5" },
+		{ "key": "tutor_languages_json", "value": "[\"uz\",\"en\"]" },
+		{
+			"key": "tutor_bio",
+			"value": "Men IELTS va General English bo‘yicha 4 yildan beri dars beraman. Darslarda speaking, writing va grammatika bo‘yicha amaliy yondashuv ishlataman. O‘quvchilar bilan maqsadga yo‘naltirilgan reja tuzib, har hafta progressni o‘lchaymiz. Natija uchun uyga vazifa, feedback va mock testlar bilan ishlaymiz. (Bio intentionally long for completeness)"
+		},
+
+		{
+			"key": "tutor_education",
+			"value": "Toshkent Davlat Universiteti, Ingliz filologiyasi (2016-2020)"
+		},
+		{
+			"key": "tutor_experience_details",
+			"value": "IELTS va General English bo‘yicha 4 yil. Speaking club, writing feedback, mock tests. Online/Offline tajriba bor. Har bir student uchun individual plan."
+		},
+		{
+			"key": "tutor_recommendations",
+			"value": "Talabalarimning eng ko‘p aytadigan fikri: darslar tushunarli va strukturali."
+		},
+		{ "key": "tutor_has_online_experience", "value": "true" },
+		{ "key": "tutor_cert_tags_json", "value": "[\"TESOL\",\"IELTS\"]" },
+
+		{ "key": "subject_slug", "value": "english" },
+
+		{ "key": "avatar_filename", "value": "avatar.jpg" },
+		{ "key": "avatar_content_type", "value": "image/jpeg" },
+		{ "key": "avatar_content_length", "value": "123456" },
+		{ "key": "avatar_key", "value": "" },
+
+		{ "key": "intro_filename", "value": "intro.mp4" },
+		{ "key": "intro_content_type", "value": "video/mp4" },
+		{ "key": "intro_content_length", "value": "10485760" },
+		{ "key": "intro_key", "value": "" },
+
+		{ "key": "course_cover_filename", "value": "cover.jpg" },
+		{ "key": "course_cover_content_type", "value": "image/jpeg" },
+		{ "key": "course_cover_content_length", "value": "234567" },
+		{ "key": "course_cover_key", "value": "" },
+
+		{ "key": "course_id", "value": "" }
+	],
+	"item": [
+		{
+			"name": "0) Health",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}healthz"
+					}
+				}
+			]
+		},
+		{
+			"name": "1) Signup (New Tutor)",
+			"item": [
+				{
+					"name": "Signup start (tutor) -> sets signup_token (+ otp_code in mock mode)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.signupToken) pm.collectionVariables.set('signup_token', String(data.signupToken));",
+									"if (data && data.otp && data.otp.mockCode) pm.collectionVariables.set('otp_code', String(data.otp.mockCode));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role\": \"tutor\",\n  \"phone\": \"{{tutor_phone}}\",\n  \"password\": \"{{tutor_password}}\",\n  \"acceptTerms\": true\n}"
+						},
+						"url": "{{limify_url}}auth/signup/start"
+					}
+				},
+				{
+					"name": "Signup verify (OTP) -> sets tutor_access_token (+ tutor_user_id)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) pm.collectionVariables.set('tutor_access_token', data.accessToken);",
+									"if (data && data.refreshToken) pm.collectionVariables.set('tutor_refresh_token', data.refreshToken);",
+									"if (data && data.user && data.user.id) pm.collectionVariables.set('tutor_user_id', String(data.user.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"signupToken\": \"{{signup_token}}\",\n  \"code\": \"{{otp_code}}\",\n  \"deviceId\": \"{{tutor_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/signup/verify"
+					}
+				},
+				{
+					"name": "Login (if already exists) -> sets tutor_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) pm.collectionVariables.set('tutor_access_token', data.accessToken);",
+									"if (data && data.refreshToken) pm.collectionVariables.set('tutor_refresh_token', data.refreshToken);",
+									"if (data && data.user && data.user.id) pm.collectionVariables.set('tutor_user_id', String(data.user.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{tutor_phone}}\",\n  \"password\": \"{{tutor_password}}\",\n  \"deviceId\": \"{{tutor_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Me (Tutor)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}auth/me"
+					}
+				},
+				{
+					"name": "Onboarding status (role=tutor)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}onboarding/status?role=tutor"
+					}
+				}
+			]
+		},
+		{
+			"name": "2) Profile Basic (Required)",
+			"item": [
+				{
+					"name": "PATCH Profile basic (required fields for step progression)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"{{tutor_first_name}}\",\n  \"last_name\": \"{{tutor_last_name}}\",\n  \"email\": \"{{tutor_email}}\",\n  \"headline\": \"{{tutor_headline}}\",\n  \"bio\": \"{{tutor_bio}}\",\n  \"experience_years\": \"{{tutor_experience_years}}\",\n  \"languages\": {{tutor_languages_json}},\n  \"education_text\": \"\",\n  \"certifications_text\": \"\"\n}"
+						},
+						"url": "{{limify_url}}tutors/onboarding/profile-basic"
+					}
+				},
+				{
+					"name": "GET Tutor profile (me)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/me"
+					}
+				},
+				{
+					"name": "Onboarding status (after profile_basic)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}onboarding/status?role=tutor"
+					}
+				}
+			]
+		},
+		{
+			"name": "3) Qualification (Required)",
+			"item": [
+				{
+					"name": "PATCH Qualification (auto-submits to under_review when complete)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"education\": \"{{tutor_education}}\",\n  \"experience_details\": \"{{tutor_experience_details}}\",\n  \"recommendations\": \"{{tutor_recommendations}}\",\n  \"has_online_experience\": {{tutor_has_online_experience}},\n  \"certTags\": {{tutor_cert_tags_json}}\n}"
+						},
+						"url": "{{limify_url}}tutors/onboarding/qualification"
+					}
+				},
+				{
+					"name": "Onboarding status (should be review/teacher-dashboard depending on approval)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}onboarding/status?role=tutor"
+					}
+				}
+			]
+		},
+		{
+			"name": "4) Avatar + Video Intro (Completeness)",
+			"item": [
+				{
+					"name": "Presign avatar upload (generic uploads) -> sets avatar_key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.key) pm.collectionVariables.set('avatar_key', String(data.key));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"purpose\": \"tutor_avatar\",\n  \"filename\": \"{{avatar_filename}}\",\n  \"contentType\": \"{{avatar_content_type}}\",\n  \"contentLength\": {{avatar_content_length}}\n}"
+						},
+						"url": "{{limify_url}}uploads/presign"
+					}
+				},
+				{
+					"name": "Set avatar from key (after you PUT the file to uploadUrl)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{avatar_key}}\"\n}"
+						},
+						"url": "{{limify_url}}tutors/me/avatar"
+					}
+				},
+				{
+					"name": "Presign intro video upload -> sets intro_key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.key) pm.collectionVariables.set('intro_key', String(data.key));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"purpose\": \"tutor_intro_video\",\n  \"filename\": \"{{intro_filename}}\",\n  \"contentType\": \"{{intro_content_type}}\",\n  \"contentLength\": {{intro_content_length}}\n}"
+						},
+						"url": "{{limify_url}}uploads/presign"
+					}
+				},
+				{
+					"name": "Set intro video from key (after you PUT the file to uploadUrl)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{intro_key}}\"\n}"
+						},
+						"url": "{{limify_url}}tutors/me/video-intro"
+					}
+				}
+			]
+		},
+		{
+			"name": "5) Course Create + Publish (Completeness / Visibility)",
+			"item": [
+				{
+					"name": "List subjects (pick a subject slug for course create)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}subjects/"
+					}
+				},
+				{
+					"name": "Presign tmp course cover upload -> sets course_cover_key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.key) pm.collectionVariables.set('course_cover_key', String(data.key));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"{{course_cover_filename}}\",\n  \"contentType\": \"{{course_cover_content_type}}\",\n  \"contentLength\": {{course_cover_content_length}}\n}"
+						},
+						"url": "{{limify_url}}tutors/me/courses/cover/presign"
+					}
+				},
+				{
+					"name": "Create course (draft) -> sets course_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) pm.collectionVariables.set('course_id', String(data.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseType\": \"group\",\n  \"title\": \"Postman Tutor Course\",\n  \"description\": \"Group course created from tutor onboarding flow\",\n  \"subjectSlug\": \"{{subject_slug}}\",\n  \"levels\": [\"beginner\"],\n  \"durationMonths\": 3,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 60,\n  \"maxStudents\": 10,\n  \"minStudents\": 2,\n  \"monthlyPriceUzs\": 200000,\n  \"schedules\": [\n    {\"weekday\": 1, \"startTime\": \"18:00\"}\n  ],\n  \"coverImageKey\": \"{{course_cover_key}}\"\n}"
+						},
+						"url": "{{limify_url}}tutors/me/courses"
+					}
+				},
+				{
+					"name": "Publish course (generates sessions)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}/publish"
+					}
+				}
+			]
+		},
+		{
+			"name": "6) Final Check",
+			"item": [
+				{
+					"name": "Profile screen (shows completeness + publicPreview)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/profile-screen"
+					}
+				}
+			]
+		},
+		{
+			"name": "7) KYC (Optional, may block publishability)",
+			"item": [
+				{
+					"name": "KYC presign (private) -> upload to S3 directly",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"docId\": \"document\",\n  \"filename\": \"passport.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"contentLength\": 123456\n}"
+						},
+						"url": "{{limify_url}}tutors/kyc/presign"
+					}
+				},
+				{
+					"name": "KYC attach (after upload)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							},
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"docId\": \"document\",\n  \"key\": \"REPLACE_WITH_KEY_FROM_PRESIGN\",\n  \"filename\": \"passport.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"sizeBytes\": 123456\n}"
+						},
+						"url": "{{limify_url}}tutors/kyc"
+					}
+				},
+				{
+					"name": "KYC list",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/kyc"
+					}
+				}
+			]
+		}
+	]
+}

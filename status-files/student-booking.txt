@@ -1,0 +1,244 @@
+Limify — Student Booking (Trial/Regular) — Dev brief Copilot uchun
+0) Asosiy qarorlar
+
+API versiya prefiksi: /v1 (alias sifatida /api/v1 ham bo‘lishi mumkin; kodda bitta bazani tanlab, routerda alias qo‘y).
+
+Vaqt: UTC saqlanadi, UI foydalanuvchi TZ’da ko‘rsatadi.
+
+Pul: UZS, integer minor units (tiyin) — 100 so‘m = 10000 minor.
+
+Idempotency: booking va payment POST’larida Idempotency-Key header majburiy.
+
+Status state machine (booking): pending_payment → paid/confirmed → in_progress → completed | canceled | refunded.
+
+Trial qoidasi: har bir student×tutor juftligi uchun 1 marta trial.
+
+1) UI → Backend oqimi (4 sahifa)
+(A) Tutor Card (Book Trial)
+
+“Book Trial” bosilganda, Tutor profilidan tezkor slotlarni ko‘rsatish uchun publika availabilty API’ni chaqiramiz:
+GET /v1/tutors/{id}/availability?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&slotMinutes=30 → { timeZone, slots[] }.
+
+Talab: backend faqat bo‘sh slotlarni qaytarsin (weekly rules + exceptions − allaqachon band qilingan vaqtlar).
+
+(B) Select time slot (calendar + “Book Lesson” tugmasi)
+
+Foydalanuvchi kunni va slotni tanlaydi → “Book Lesson” bosilganda booking create chaqiriladi.
+
+Endpoint: POST /v1/bookings (JWT: Student) — idempotent. Body:
+
+{
+  "tutorId": "uuid",
+  "subjectId": "english",
+  "type": "trial" | "standard",
+  "startAtUTC": "2025-09-29T10:00:00Z",
+  "durationMin": 60,       // trial uchun 30/45; standard: 60 (config)
+  "note": "optional"
+}
+
+
+200:
+
+{
+  "id": "bk_...",
+  "status": "pending_payment",
+  "studentId": "st_...",
+  "tutorId": "tu_...",
+  "startAtUTC": "2025-09-29T10:00:00Z",
+  "endAtUTC": "2025-09-29T11:00:00Z",
+  "currency": "UZS",
+  "breakdown": {
+    "lessonPriceMinor": 5000000,
+    "platformFeeMinor": 250000,   // % config (UI’dagi misolda 5%)
+    "totalMinor": 5250000
+  }
+}
+
+
+Qoidalar va namunalar TZ hujjatida bor (booking create, conflict xatoligi).
+
+Soft-lock: slotni 5 daqiqa Redis’da “hold” qil (key: slot:{tutorId}:{startAtUTC}), payment yakunlanmasa TTL tugagach avtomatik yechilsin. Double-bookingdan himoya uchun DB darajasida ham constraint/locking qil.
+
+(C) Payment (Payme/Click/Uzum/Card number)
+
+“Payment method” tanlanadi:
+
+Redirect-based (Payme, Click, Uzum): backend → provider intent yaratsin va redirectUrl qaytarsin.
+
+Card number: Stripe-like (tokenization) adapter orqali clientSecret yoki paymentId bilan ishlash.
+
+Endpoint: POST /v1/payments/intent (JWT), Body:
+
+{ "bookingId": "bk_...", "method": "payme" | "click" | "uzum" | "card", "metadata": { "phone":"+99890...", "cardToken":"..." } }
+
+
+200:
+
+{
+  "paymentId": "pay_...",
+  "status": "requires_action",
+  "redirectUrl": "https://checkout.provider/...",
+  "clientSecret": null
+}
+
+
+Adapter qatlam: create_intent, capture, refund, webhook_verify.
+
+Webhook: POST /v1/payments/webhook — provider tasdiqlaganidan so‘ng payments servis booking’ni paid/confirmed ga o‘tkazadi.
+
+Polling/Status: GET /v1/payments/{id} — UI “Complete payment”dan so‘ng statusni tekshiradi.
+
+(D) Booking confirmed (receipt + next steps)
+
+To‘lov tasdiqlandi → GET /v1/bookings/{id} kartochkada quyidagilar bo‘lsin:
+
+{
+  "id":"bk_...",
+  "status":"paid/confirmed",
+  "tutor": { "id":"...", "fullName":"...", "verified":true },
+  "date": { "startAtUTC":"...", "endAtUTC":"..." },
+  "durationMin": 60,
+  "breakdown": { "lessonPriceMinor":..., "platformFeeMinor":..., "totalMinor":... },
+  "invoiceId":"inv_...",
+  "icsUrl": "https://.../v1/bookings/bk_.../ics"
+}
+
+
+“Add to your calendar” uchun .ics ni generatsiya qil (optional bo‘lsa ham tayyorla). Reminder’lar (email/SMS/push) Celery’da.
+
+2) Endpointlar (yakuniy ro‘yxat)
+
+Availability (public):
+
+GET /v1/tutors/{id}/availability?dateFrom=&dateTo=&slotMinutes=30 → { timeZone, slots[] } (faqat bo‘sh slotlar).
+
+Booking:
+
+POST /v1/bookings (Idempotent, Student) — bron yaratish, status pending_payment.
+
+GET /v1/bookings/{id} — detallar (breakdown, invoiceId, icsUrl).
+
+POST /v1/bookings/{id}/cancel — refund siyosatiga muvofiq.
+
+Payments:
+
+POST /v1/payments/intent — redirectUrl yoki clientSecret.
+
+GET /v1/payments/{id} — status.
+
+POST /v1/payments/webhook — provider bildirishnomasi.
+
+Video (keyin):
+
+POST /v1/lessons/{bookingId}/room — faqat paid/confirmed bo‘lsa.
+
+3) Biznes qoidalari (UI’dagi matnlarga mos)
+
+Trial: 30/45 min (config), har tutor uchun 1 marta. Agar student shu tutor bilan trial ishlatgan bo‘lsa, 409 BOOKING_TRIAL_LIMIT qaytar.
+
+Komissiya: platform fee % (config). Backend breakdownni har javobda qaytarsin (UI’dagi “Service fee” va “Total” shu bilan to‘ldiriladi).
+
+Cancel/Refund:
+
+>24h: 100% refund; 24–6h: 50%; <6h: refund yo‘q. Tutor bekor qilsa: 100% + 10% kredit.
+
+Double-booking: DB lock/unique + Redis soft-lock. Conflict bo‘lsa 409 BOOKING_CONFLICT (RFC7807 formatida).
+
+4) Xatoliklar (RFC7807)
+
+BOOKING_CONFLICT — tanlangan vaqt boshqa dars bilan to‘qnashdi. (409)
+
+TRIAL_ALREADY_USED — shu tutor bilan trial ishlatilgan. (409)
+
+PAYMENT_FAILED — provider rad etdi. (402/400)
+
+SLOT_EXPIRED — soft-lock TTL tugagan. (409)
+Global formatni util’da tayyorlab qo‘y (type/title/status/detail/code/fields).
+
+5) Kod strukurasi (Django + DRF)
+
+App’lar: tutors, booking, payments (allaqachon skeleton mavjud). Service-layer va selector ajrat.
+
+booking/models.py
+
+Booking(id, student, tutor, subjectId, type, startAtUTC, endAtUTC, priceMinor, currency, status, createdAt, updatedAt)
+
+Unique constraint: (tutor, startAtUTC) + overlap validator.
+
+Signal: post_save paid/confirmed → Notification + optional chat thread.
+
+payments/models.py
+
+Payment(id, booking, provider, method, amountMinor, currency, status, extRef, idempotencyKey)
+
+booking/services.py
+
+create_booking(student, dto, idem_key):
+
+Trial limit tekshir.
+
+Redis soft-lock (5 min).
+
+Transaction: overlap tekshiruv + insert.
+
+Price & fee hisobla (FeeCalculator config bilan).
+
+pending_payment qaytar.
+
+payments/services.py
+
+create_intent(booking, method, metadata, idem_key) → adapterga delegatsiya.
+
+handle_webhook(payload) → verify → Payment update → Booking paid/confirmed.
+
+tutors/selectors.py
+
+get_available_slots(tutorId, dateFrom, dateTo, slotMinutes) — weekly rules + exceptions − bookings.
+
+common/fees.py
+
+calc_breakdown(hourlyRate, durationMin, currency, feePercent) → {lessonPriceMinor, platformFeeMinor, totalMinor}.
+
+permissions
+
+Student faqat o‘z bookingini ko‘ra oladi; Tutor o‘ziga tegishlisini.
+
+serializers
+
+BookingSerializer har doim breakdown blokini qo‘shsin — UI’dagi “Lesson price”, “Service fee”, “Total” maydonlari shu bilan to‘ladi.
+
+6) Testlar & Observability
+
+Unit: booking conflict, trial limit, fee calc.
+
+Integration: payment webhook flow, room token create.
+
+Metrics: booking_create_count, booking_conflict_count, payment_fail_rate.
+
+7) Frontend kontrakti (UIga to‘g‘ri kelishi shart)
+
+Select slot sahifasi:
+
+GET /v1/tutors/{id}/availability → kunlarda “nuqta” ko‘rinishi uchun slots bo‘lgan kunlarga badge qaytarish (backend tarafdan hasSlotsByDate map ham berib yuborsang yaxshi).
+
+Checkout sahifasi:
+
+Booking javobidagi breakdowndan o‘ng panel to‘ladi.
+
+Payment method tanlansa: POST /v1/payments/intent → redirectUrl bo‘lsa window.location. clientSecret bo‘lsa provider SDK si bilan confirm.
+
+Yiqilsa: GET /v1/bookings/{id} status pending_payment bo‘lib qoladi; foydalanuvchi qayta urishi mumkin (soft-lock TTL ichida).
+
+Confirmation sahifasi: GET /v1/bookings/{id} → booking ID, amount paid, “Add to calendar” (icsUrl) va “Contact your teacher” CTA.
+
+8) Acceptance Criteria (UI skrinlariga bog‘lanadi)
+
+Tutor card’dan boshlab 4 qadamda E2E: slot tanlash → booking create → payment → confirmation. (MVP E2E talabida yozilgan).
+
+Komissiya foizi env’dan boshqariladi, breakdown har javobda bor.
+
+Trial cheklovi va overlap holatlarida to‘g‘ri RFC7807 xatoliklar.
+
+Webhook kelganda booking atomik paid/confirmedga o‘tadi.
+
+Redis soft-lock TTL tugaganda slot qayta ochiladi.

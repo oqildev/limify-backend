@@ -1,0 +1,467 @@
+{
+	"info": {
+		"name": "Limify - Jitsi Lesson Flow (v1)",
+		"description": "Jitsi video darsga kirish (backend-issued Jitsi JWT) bo‘yicha Postman flow. Ketma-ketlik: auth → subject tanlash → tutor course yaratish/publish → session olish → (student subscribe) → join (Jitsi token) → tutor start/end.\n\nMuhim eslatmalar:\n- Base URL o‘zgaruvchisi `limify_url` oxiri `/v1/` bilan bo‘lsin. Default: http://localhost:8001/v1/\n- `POST /v1/lessons/{session_id}/join` bo‘sh body bilan ishlaydi va `{room, token}` qaytaradi.\n- Student join uchun CourseSubscription statusi `ACTIVE` yoki `TRIAL` bo‘lishi shart. Hozirgi API’da `POST /v1/subscriptions/subscribe` odatda `PENDING` yaratadi; agar localda join 403 bersa, seed data yoki admin/DB orqali subscription’ni `ACTIVE` qilib ko‘ring.\n- Agar join 500 `JITSI_CONFIG_MISSING` bo‘lsa: env’da `JWT_APP_SECRET` va `JITSI_DOMAIN` sozlanmagan.\n\nAuth: Backend cookie ham qo‘llaydi, lekin bu collection Bearer token bilan ishlaydi.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8001/v1/" },
+
+		{ "key": "tutor_phone", "value": "+998900000411" },
+		{ "key": "tutor_password", "value": "pass12345" },
+		{ "key": "tutor_device_id", "value": "postman-tutor-device" },
+		{ "key": "tutor_access_token", "value": "" },
+		{ "key": "tutor_user_id", "value": "" },
+
+		{ "key": "student_phone", "value": "+998900000402" },
+		{ "key": "student_password", "value": "pass12345" },
+		{ "key": "student_device_id", "value": "postman-student-device" },
+		{ "key": "student_access_token", "value": "" },
+		{ "key": "student_user_id", "value": "" },
+
+		{ "key": "subject_slug", "value": "english" },
+
+		{ "key": "course_id", "value": "" },
+		{ "key": "subscription_id", "value": "" },
+		{ "key": "session_id", "value": "" },
+
+		{ "key": "course_type", "value": "group" },
+		{ "key": "course_title", "value": "Postman IELTS Group" },
+		{ "key": "duration_months", "value": "3" },
+		{ "key": "lessons_per_week", "value": "1" },
+		{ "key": "lesson_duration_minutes", "value": "60" },
+		{ "key": "max_students", "value": "10" },
+		{ "key": "min_students", "value": "2" },
+		{ "key": "monthly_price_uzs", "value": "200000" },
+
+		{ "key": "course_start_date", "value": "2026-01-05" },
+		{ "key": "schedule_weekday", "value": "0" },
+		{ "key": "schedule_start_time", "value": "18:00" },
+
+		{ "key": "jitsi_room", "value": "" },
+		{ "key": "jitsi_token_student", "value": "" },
+		{ "key": "jitsi_token_tutor", "value": "" }
+	],
+	"item": [
+		{
+			"name": "0) Health",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}healthz"
+					}
+				}
+			]
+		},
+		{
+			"name": "1) Auth",
+			"item": [
+				{
+					"name": "Login (Tutor) -> sets tutor_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) pm.collectionVariables.set('tutor_access_token', data.accessToken);",
+									"if (data && data.user && data.user.id) pm.collectionVariables.set('tutor_user_id', String(data.user.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{tutor_phone}}\",\n  \"password\": \"{{tutor_password}}\",\n  \"deviceId\": \"{{tutor_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Login (Student) -> sets student_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) pm.collectionVariables.set('student_access_token', data.accessToken);",
+									"if (data && data.user && data.user.id) pm.collectionVariables.set('student_user_id', String(data.user.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{student_phone}}\",\n  \"password\": \"{{student_password}}\",\n  \"deviceId\": \"{{student_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Me (Tutor token)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}auth/me"
+					}
+				},
+				{
+					"name": "Me (Student token)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}auth/me"
+					}
+				}
+			]
+		},
+		{
+			"name": "2) Catalog (Subject)",
+			"item": [
+				{
+					"name": "List Subjects (router) -> sets subject_slug (first result)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"var results = data && (data.results || data.items || data);",
+									"if (Array.isArray(results) && results.length && results[0].slug) {",
+									"  pm.collectionVariables.set('subject_slug', results[0].slug);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}subjects/?limit=20"
+					}
+				},
+				{
+					"name": "Subject Search (optional)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}subjects/search?query={{subject_slug}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "3) Tutor: Course + Sessions",
+			"item": [
+				{
+					"name": "Create Course (DRAFT) -> sets course_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) pm.collectionVariables.set('course_id', String(data.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseType\": \"{{course_type}}\",\n  \"title\": \"{{course_title}}\",\n  \"description\": \"Created from Postman for Jitsi flow\",\n  \"subjectSlug\": \"{{subject_slug}}\",\n  \"levels\": [\"beginner\"],\n  \"durationMonths\": {{duration_months}},\n  \"lessonsPerWeek\": {{lessons_per_week}},\n  \"lessonDurationMinutes\": {{lesson_duration_minutes}},\n  \"maxStudents\": {{max_students}},\n  \"minStudents\": {{min_students}},\n  \"monthlyPriceUzs\": {{monthly_price_uzs}},\n  \"startDate\": \"{{course_start_date}}\",\n  \"schedules\": [\n    {\n      \"weekday\": {{schedule_weekday}},\n      \"startTime\": \"{{schedule_start_time}}\"\n    }\n  ]\n}"
+						},
+						"url": "{{limify_url}}tutors/me/courses"
+					}
+				},
+				{
+					"name": "Publish Course + Generate Sessions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) pm.collectionVariables.set('course_id', String(data.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}/publish"
+					}
+				},
+				{
+					"name": "List Course Sessions (Tutor) -> sets session_id (first upcoming)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.items && data.items.length) {",
+									"  pm.collectionVariables.set('session_id', String(data.items[0].id));",
+									"}",
+									"if (data && data.items && data.items.length && data.items[0].startAt) {",
+									"  pm.collectionVariables.set('session_start_at', String(data.items[0].startAt));",
+									"}",
+									"if (data && data.items && data.items.length && data.items[0].endAt) {",
+									"  pm.collectionVariables.set('session_end_at', String(data.items[0].endAt));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}courses/{{course_id}}/sessions?upcoming=true"
+					}
+				},
+				{
+					"name": "Tutor Upcoming Sessions (shortcut) -> sets session_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.items && data.items.length) {",
+									"  pm.collectionVariables.set('session_id', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/sessions"
+					}
+				},
+				{
+					"name": "Start Session (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}sessions/{{session_id}}/start"
+					}
+				}
+			]
+		},
+		{
+			"name": "4) Student: Subscribe + Join",
+			"item": [
+				{
+					"name": "Subscribe to Course -> sets subscription_id (note: may be PENDING)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) pm.collectionVariables.set('subscription_id', String(data.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseId\": \"{{course_id}}\"\n}"
+						},
+						"url": "{{limify_url}}subscriptions/subscribe"
+					}
+				},
+				{
+					"name": "My Subscriptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}subscriptions"
+					}
+				},
+				{
+					"name": "List Course Sessions (Student) -> sets session_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.items && data.items.length) {",
+									"  pm.collectionVariables.set('session_id', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}courses/{{course_id}}/sessions?upcoming=true"
+					}
+				},
+				{
+					"name": "Join Lesson (Student) -> sets jitsi_room + jitsi_token_student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.room) pm.collectionVariables.set('jitsi_room', String(data.room));",
+									"if (data && data.token) pm.collectionVariables.set('jitsi_token_student', String(data.token));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}lessons/{{session_id}}/join"
+					}
+				}
+			]
+		},
+		{
+			"name": "5) Tutor: Join + End",
+			"item": [
+				{
+					"name": "Join Lesson (Tutor) -> sets jitsi_room + jitsi_token_tutor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.room) pm.collectionVariables.set('jitsi_room', String(data.room));",
+									"if (data && data.token) pm.collectionVariables.set('jitsi_token_tutor', String(data.token));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}lessons/{{session_id}}/join"
+					}
+				},
+				{
+					"name": "End Session (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tutor_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}sessions/{{session_id}}/end"
+					}
+				}
+			]
+		}
+	]
+}

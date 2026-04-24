@@ -1,0 +1,548 @@
+{
+	"info": {
+		"_postman_id": "3c20c0a4-3b67-4d60-9b5a-6c8c1de3b2f3",
+		"name": "Limify - Courses API (v1) - Public + Tutor + Subscriptions + Sessions",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Covers all endpoints from courses/urls.py including courseType=group|individual.\n\nAuth: uses Bearer access token by default (Authorization: Bearer {{limify_access_token}}).\nNote: Upload requests (PUT to presigned URL) require choosing a real file in Postman UI."
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{limify_access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "limify_url",
+			"value": "http://localhost:8001/v1/",
+			"type": "string"
+		},
+		{
+			"key": "limify_access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "tutorId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "subscription_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "session_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_cover_tmp_upload_url",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_cover_tmp_key",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_cover_upload_url",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_cover_key",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Public Courses",
+			"item": [
+				{
+					"name": "List courses (public)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}courses?type=group&limit=20&offset=0",
+						"description": "GET /v1/courses\n\nResponse: { items: [...], total, limit, offset }\n\nTip: switch query param type=individual to see 1:1 courses."
+					}
+				},
+				{
+					"name": "Get course detail (public)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}courses/{{course_id}}",
+						"description": "GET /v1/courses/{course_id}\n\nAllowAny."
+					}
+				}
+			]
+		},
+		{
+			"name": "Tutor - Course Management",
+			"item": [
+				{
+					"name": "Presign cover upload (TMP, before create)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('course_cover_tmp_upload_url', json.uploadUrl);",
+									"pm.collectionVariables.set('course_cover_tmp_key', json.key);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"cover.jpg\",\n  \"contentType\": \"image/jpeg\",\n  \"contentLength\": 250000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}tutors/me/courses/cover/presign",
+						"description": "POST /v1/tutors/me/courses/cover/presign\n\nReturns: uploadUrl, key, publicUrl, expiresIn\n\nThis request stores variables:\n- course_cover_tmp_upload_url\n- course_cover_tmp_key"
+					}
+				},
+				{
+					"name": "UPLOAD cover to S3 (PUT presigned URL)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "image/jpeg",
+								"description": "Must match presign contentType"
+							}
+						],
+						"body": {
+							"mode": "file",
+							"file": {
+								"src": ""
+							}
+						},
+						"url": "{{course_cover_tmp_upload_url}}",
+						"description": "PUT {{course_cover_tmp_upload_url}}\n\nIn Postman UI: Body -> binary/file, select a real image file.\n\nAfter successful upload, use {{course_cover_tmp_key}} in Create Course request."
+					}
+				},
+				{
+					"name": "List my courses (tutor)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/courses?type=group",
+						"description": "GET /v1/tutors/me/courses\n\nFilter: ?type=individual|group"
+					}
+				},
+				{
+					"name": "Create GROUP course (tutor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json && json.id) pm.collectionVariables.set('course_id', json.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseType\": \"group\",\n  \"title\": \"Group IELTS - Weekend\",\n  \"description\": \"Group course description\",\n  \"subjectSlug\": \"english\",\n  \"levels\": [\"beginner\"],\n  \"durationMonths\": 3,\n  \"lessonsPerWeek\": 2,\n  \"lessonDurationMinutes\": 60,\n  \"maxStudents\": 10,\n  \"minStudents\": 2,\n  \"monthlyPriceUzs\": 300000,\n  \"startDate\": \"2026-02-01\",\n  \"enrollmentStart\": \"2026-01-15T00:00:00Z\",\n  \"enrollmentEnd\": \"2026-02-01T00:00:00Z\",\n  \"schedules\": [\n    {\"weekday\": 5, \"startTime\": \"10:00\"},\n    {\"weekday\": 0, \"startTime\": \"19:00\"}\n  ],\n  \"coverImageKey\": \"{{course_cover_tmp_key}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}tutors/me/courses",
+						"description": "POST /v1/tutors/me/courses\n\nCreates a new course in status=draft.\n\nThis request stores: course_id (from response.id).\n\nImportant: schedules count must equal lessonsPerWeek.\ncoverImageKey must start with course-covers/{user_id}/tmp/ (use TMP presign above)."
+					}
+				},
+				{
+					"name": "Create INDIVIDUAL course (tutor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json && json.id) pm.collectionVariables.set('course_id', json.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseType\": \"individual\",\n  \"title\": \"1:1 Math Coaching\",\n  \"description\": \"Individual course description\",\n  \"subjectSlug\": \"math\",\n  \"levels\": [\"intermediate\"],\n  \"durationMonths\": 3,\n  \"lessonsPerWeek\": 2,\n  \"lessonDurationMinutes\": 60,\n  \"monthlyPriceUzs\": 500000,\n  \"startDate\": \"2026-02-01\",\n  \"enrollmentStart\": \"2026-01-15T00:00:00Z\",\n  \"enrollmentEnd\": \"2026-02-01T00:00:00Z\",\n  \"schedules\": [\n    {\"weekday\": 2, \"startTime\": \"18:00\"},\n    {\"weekday\": 4, \"startTime\": \"18:00\"}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}tutors/me/courses",
+						"description": "POST /v1/tutors/me/courses\n\nFor courseType=individual, backend forces maxStudents=1 and minStudents=1.\nYou can still provide schedules (must match lessonsPerWeek)."
+					}
+				},
+				{
+					"name": "Get my course detail (tutor)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}",
+						"description": "GET /v1/tutors/me/courses/{course_id}"
+					}
+				},
+				{
+					"name": "Presign cover upload (existing course)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('course_cover_upload_url', json.uploadUrl);",
+									"pm.collectionVariables.set('course_cover_key', json.key);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"cover.jpg\",\n  \"contentType\": \"image/jpeg\",\n  \"contentLength\": 250000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}/cover/presign",
+						"description": "POST /v1/tutors/me/courses/{course_id}/cover/presign\n\nStores variables:\n- course_cover_upload_url\n- course_cover_key\n\nKey format: course-covers/{user_id}/{course_id}/..."
+					}
+				},
+				{
+					"name": "UPLOAD cover to S3 (PUT presigned URL, existing course)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "image/jpeg"
+							}
+						],
+						"body": {
+							"mode": "file",
+							"file": {
+								"src": ""
+							}
+						},
+						"url": "{{course_cover_upload_url}}",
+						"description": "PUT {{course_cover_upload_url}}\n\nAfter upload, PATCH the course with coverImageKey={{course_cover_key}}."
+					}
+				},
+				{
+					"name": "Update course (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated title\",\n  \"description\": \"Updated description\",\n  \"levels\": [\"beginner\", \"intermediate\"],\n  \"startDate\": \"2026-02-05\",\n  \"enrollmentStart\": \"2026-01-15T00:00:00Z\",\n  \"enrollmentEnd\": \"2026-02-05T00:00:00Z\",\n  \"coverImageKey\": \"{{course_cover_key}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}",
+						"description": "PATCH /v1/tutors/me/courses/{course_id}\n\nNote: publishing via status=published is blocked here; use /publish endpoint."
+					}
+				},
+				{
+					"name": "Publish course + generate sessions",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}/publish",
+						"description": "POST /v1/tutors/me/courses/{course_id}/publish\n\nRequires startDate and schedules. Returns course detail + sessionsGenerated."
+					}
+				}
+			]
+		},
+		{
+			"name": "Student - Subscriptions",
+			"item": [
+				{
+					"name": "Subscribe to course",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json && json.id) pm.collectionVariables.set('subscription_id', json.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseId\": \"{{course_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}subscriptions/subscribe",
+						"description": "POST /v1/subscriptions/subscribe\n\nStores: subscription_id"
+					}
+				},
+				{
+					"name": "List my subscriptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}subscriptions",
+						"description": "GET /v1/subscriptions\n\nResponse: { active: [...], past: [...] }"
+					}
+				},
+				{
+					"name": "Get subscription detail (+ payments)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}",
+						"description": "GET /v1/subscriptions/{subscription_id}\n\nIncludes payments array in response."
+					}
+				},
+				{
+					"name": "Cancel subscription (DELETE with JSON body)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"I am busy\",\n  \"immediate\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}",
+						"description": "DELETE /v1/subscriptions/{subscription_id}\n\nBody is supported by backend (reason, immediate)."
+					}
+				}
+			]
+		},
+		{
+			"name": "Sessions",
+			"item": [
+				{
+					"name": "List sessions for a course (student/tutor access)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json && json.items && json.items.length) pm.collectionVariables.set('session_id', json.items[0].id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}courses/{{course_id}}/sessions?upcoming=true",
+						"description": "GET /v1/courses/{course_id}/sessions\n\nRequires auth + access (tutor or subscribed student).\n\nStores: session_id (first item)."
+					}
+				},
+				{
+					"name": "List tutor upcoming sessions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json && json.items && json.items.length) pm.collectionVariables.set('session_id', json.items[0].id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}tutors/me/sessions",
+						"description": "GET /v1/tutors/me/sessions\n\nTutor only. Stores: session_id (first item)."
+					}
+				},
+				{
+					"name": "Start session (tutor)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}sessions/{{session_id}}/start",
+						"description": "POST /v1/sessions/{session_id}/start\n\nTutor only. Allowed within 10 minutes before startAt."
+					}
+				},
+				{
+					"name": "End session (tutor)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}sessions/{{session_id}}/end",
+						"description": "POST /v1/sessions/{session_id}/end\n\nTutor only. Requires session status=LIVE."
+					}
+				},
+				{
+					"name": "Join lesson (Jitsi JWT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{limify_url}}lessons/{{session_id}}/join",
+						"description": "POST /v1/lessons/{session_id}/join\n\nReturns: { room, token }\n\nAccess: tutor or enrolled student; join time is controlled by backend."
+					}
+				}
+			]
+		}
+	]
+}

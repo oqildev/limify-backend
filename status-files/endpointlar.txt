@@ -1,0 +1,116 @@
+======================== AUTH & ONBOARDING
+POST /v1/auth/signup/start Body: { "role": "student" | "tutor", "firstName": "Ali", "lastName": "Valiyev", "birthDate": "2005-01-15", "location": "Tashkent", "email": "user@example.com", "phone": "+99890....", "password": "min8chars", "acceptTerms": true } Success 200: { "signupToken": "<uuid>", "otp": { "expiresIn": 180, "resendIn": 60, "masked": "+99890***34" }, "next": "sms" } Errors (4xx):
+
+AUTH_TERMS_REQUIRED (400) acceptTerms=false
+AUTH_OTP_TOO_MANY_SENDS (429) (rate limits)
+Validation errors (400)
+POST /v1/auth/signup/resend Body: { "signupToken": "<uuid>" } 200: { "expiresIn": 180, "resendIn": 60 } 429:
+
+AUTH_OTP_RESEND_COOLDOWN
+AUTH_OTP_TOO_MANY_SENDS
+POST /v1/auth/signup/verify Body: { "signupToken": "<uuid>", "code": "123456", "deviceId":"optional" } 200: { "accessToken": "...", "refreshToken": "...", "user": { "id": 1, "fullName": "Ali Valiyev", "primaryRole": "student" | "tutor", "createdAt": "2025-09-04T..." }, "onboarding": { "role": "student", "next": "learning_profile" | "dashboard" | "profile_basic" } } Error codes:
+
+AUTH_OTP_EXPIRED (400)
+AUTH_INVALID_OTP (400)
+AUTH_OTP_TOO_MANY_ATTEMPTS (429)
+POST /v1/auth/login Body: { "phone":"+99890...", "password":"...", "deviceId":"optional" } 200: { "accessToken":"...", "refreshToken":"..." } 401: { "code":"AUTH_INVALID_CREDENTIALS" }
+
+POST /v1/auth/token/refresh Body: { "refresh":"<refresh>" } 200: { "access":"..." }
+
+POST /v1/auth/token/logout Body: { "refresh":"<refresh>" } 200/205 (SimpleJWT blacklist success)
+
+GET /v1/onboarding/status Query (?role=student|tutor optional) 200: { "onboarding": { "role": "student" | "tutor" | null, "next": "...", "completed": bool, "steps": [ ... ], "rejectionReason": "..." (faqat tutor status=rejected bo‘lsa) } }
+
+GET /v1/onboarding/steps 200: { "student": ["account","learning_profile","complete"], "tutor": ["account","profile_basic","qualification","submit","review"] }
+
+======================== STUDENT ONBOARDING
+PATCH /v1/students/onboarding/profile (JWT kerak) Body (partial allowed): { "goals": "IELTS 7.0", "level": "intermediate", "subjectSlugs": ["english","ielts"] } Valid levels: beginner|elementary|intermediate|advanced|expert 200: { "ok": true, "next": "complete" } Validation:
+
+level noto‘g‘ri bo‘lsa 400
+subjectSlugs ro‘yxat (bo‘sh bo‘lishi ham mumkin — keyin to‘ldirsa ham bo‘ladi)
+POST /v1/students/onboarding/complete 200: { "ok": true, "dashboard": "/dashboard" } (Profil status=active bo‘ladi)
+
+======================== TUTOR ONBOARDING
+PATCH /v1/tutors/onboarding/profile-basic Body (partial): { "first_name": "Ali", "last_name": "Karimov", "email": "ali@example.com", "bio": "Kamida 20 ta belgi ...", "experience_years": "<1|1-2|3-5|6-10|10+", "languages": ["en","uz"], "subjectSlugs": ["english","ielts"], "hourlyRateUzs": 50000 } Rules:
+
+bio len >= 20
+languages 1..10
+subjectSlugs not empty
+hourlyRateUzs 10_000 – 1_000_000 200: { "ok": true, "next": "qualification" }
+PATCH /v1/tutors/onboarding/qualification Body (partial): { "education": "Kamida 10 belgi", "certTags": ["tesol","celta"], "experience_details": "Kamida 20 belgi...", "recommendations": "ixtiyoriy", "has_online_experience": true } Guards:
+
+Agar basic to‘liq emas bo‘lsa 409: { "type":".../errors/step-order", "code":"ONBOARDING_STEP_ORDER", "next":"profile_basic" } 200: { "ok": true, "next": "submit" }
+POST /v1/tutors/onboarding/submit Guardlar:
+
+basic yoki qualification to‘liq emas bo‘lsa 409 (ONBOARDING_STEP_ORDER) yoki 422 (TUTOR_INCOMPLETE_PROFILE) — kodda ikkala tekshiruv bor: 409 agar step order (biror bo‘lim tamomlanmaganini aniq ushlash), 422 agar umumiy incomplete ro‘yxat (fields) qaytariladi. Success 200: { "ok": true, "status": "under_review", "next": "review", "message": "Arizangiz ko‘rib chiqilmoqda (24–48 soat).", "dashboard": "/tutor/dashboard" }
+Tutor rejection scenario (admin tashqi jarayon): GET /v1/onboarding/status => rejectionReason chiqadi, next = profile_basic
+
+======================== TUTOR AVAILABILITY (base path: /v1/tutors/)
+PUT /v1/tutors/me/availability/template Body: { "timezone": "Asia/Tashkent", "windows": { "0":[{"start":"09:00","end":"12:00"}], "2":[{"start":"14:00","end":"18:00"}] } } 200: { "ok": true }
+
+POST /v1/tutors/me/availability/exceptions Body: { "date": "2025-09-10", "isOpen": true | false, "windows": [{"start":"10:00","end":"12:00"}] (isOpen=true bo‘lsa majburiy; isOpen=false bo‘lsa optional) } 200: { "ok": true }
+
+DELETE /v1/tutors/me/availability/exceptions?date=2025-09-10 200: { "ok": true } 400: { "detail":"date required"} yoki invalid format
+
+GET /v1/tutors/me/availability/slots?dateFrom=2025-09-05&dateTo=2025-09-12&slotMinutes=30 200: { "timeZone":"Asia/Tashkent","slots":[{"start":"2025-09-05T09:00:00Z","end":"2025-09-05T09:30:00Z"}, ...] }
+
+GET /v1/tutors/<id>/availability?dateFrom=...&dateTo=...&slotMinutes=30 Public (AllowAny) – approved/under_review/draft holatdagi tutorlar uchun. 200 format xuddi yuqoridagi kabi.
+
+======================== BOOKINGS
+POST /v1/bookings (JWT student) Body: { "tutorId": 123, "offerId": 45 (yoki "subjectSlug": "english"), "startAtUTC": "2025-09-21T10:00:00Z", "durationMin": 60 (ixtiyoriy) }
+Rules:
+- startAtUTC kelajakda bo‘lishi kerak, duration 15–240 min
+- Tutor availability oynasiga to‘g‘ri kelishi kerak (tutor TZ bo‘yicha) va min/max advance (settings) ga mos
+- Tutor hamda student uchun overlap bo‘lmasligi kerak (confirmed|in_progress)
+- offerId bo‘lsa narx offer.pricePerHour dan hisoblanadi (UZS); subjectSlug bo‘lsa tutorning shu subject uchun faol offer i bo‘lishi shart
+Idempotency: Idempotency-Key header orqali 10 daqiqagacha bir xil javob qaytariladi
+201: { id, status: "requested", start_at, end_at, price_minor, currency }
+409: { type, code: BOOKING_CONFLICT | MIN_ADVANCE_VIOLATION | MAX_ADVANCE_VIOLATION | TUTOR_UNAVAILABLE }
+422: { code: SUBJECT_NOT_OFFERED | OFFER_INVALID }
+
+======================== CATALOG (Subjects & Tags) (base path: /v1/)
+GET /v1/subjects/ List with pagination (DRF standard). POST /v1/subjects/ (Admin permission talab qilishi kerak – hozir roles/permission hali yo‘q bo‘lsa ochiq bo‘lishi mumkin) Request (typical): { "name": "English", "slug": "english" } Likewise for tags.
+
+GET /v1/subjects/{id}/ PUT/PATCH /v1/subjects/{id}/ DELETE /v1/subjects/{id}/
+
+GET /v1/tags/ POST /v1/tags/ GET /v1/tags/{id}/ PUT/PATCH /v1/tags/{id}/ DELETE /v1/tags/{id}/
+
+(Serializers ko‘rilmagan, lekin DRF ModelViewSet default CRUD kontrakti ishlaydi: statuslar: 200 (GET), 201 (POST), 200/204 (PUT/PATCH), 204 (DELETE), 400 validation errors.)
+
+======================== NOTIFICATIONS (Integration Health)
+GET /v1/integrations/health/sms/ 200: { "ok": true, "provider": "<console|eskiz>", "mode": "mock|real" }
+
+======================== SYSTEM / META
+GET /v1/healthz (duplicate alias /healthz) 200: { "status": "ok" }
+
+GET /v1/schema/ (OpenAPI JSON if not disabled) GET /v1/docs/ (Swagger UI) GET /v1/redoc/ (Redoc UI)
+
+======================== RESPONSE ERROR FORMAT (Global)
+RFC7807 style (core.problem): { "type": "https://api.limify.uz/errors/booking-conflict", "title": "Readable title", "status": 409, "detail": "Human message", "code": "SOME_CODE", "fields": { ... } # optional }
+
+======================== THROTTLING
+signup_phone: 5/min (per phone) signup_ip: 20/min login: 10/min
+
+429 responses return: { "detail": "...", "code":"AUTH_OTP_TOO_MANY_SENDS" } etc.
+
+======================== JWT / AUTH DETAILS
+Access lifetime: env (default 15m) Refresh lifetime: env (default 14d) Rotation ON, blacklist after rotation ON Logout endpoint blacklists refresh.
+
+======================== ONBOARDING STEP CODES (Canonical)
+Student: account → learning_profile → complete → dashboard Tutor: account → profile_basic → qualification → submit → review → dashboard Rejection: show rejectionReason, next returns profile_basic (retry).
+
+======================== PENDING / NOT IMPLEMENTED (for clarity)
+Booking, Payments, Reviews, Messaging, Notifications sending, Admin moderation endpoints (baza tayyor emas).
+Tutor KYC workflow.
+Search advanced filters (basic subject/tag only for now).
+Rate limiting beyond throttles (e.g., IP-based global).
+Permission hardening for catalog CRUD (should restrict to admin later).
+Availability conflict checking vs. bookings (bookings yo‘q).
+
+======================== TUTOR SUBJECT OFFERS (update)
+- Free-text subject yo‘q. Subject faqat katalogdan Select orqali tanlanadi.
+- Offer schema:
+	- In:  { "subjectSlug": "english", "title": "General English", "levels": ["A1","A2",...|"all"], "pricePerHour": 50000, "is_active": true }
+	- Out: { "id": 1, "subjectSlug": "english", "subjectName": "English", "title": "General English", "levels": [...], "pricePerHour": 50000, "is_active": true }
+- Unique: (tutor, subjectSlug)
+- Quick-setup: profile-screen javobida subjects.subjectsCatalog: [ {slug,name}, ... ] keladi (Select uchun).

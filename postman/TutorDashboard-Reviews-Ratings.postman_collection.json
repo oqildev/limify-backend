@@ -1,0 +1,383 @@
+{
+	"info": {
+		"_postman_id": "6d6d0f2a-1a74-4a62-8fd5-6f5c7d9d5a0c",
+		"name": "Tutor Dashboard — Reviews & Ratings (Limify)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "APIs for Tutor Dashboard → Reviews & Ratings.\n\nHow to use:\n1) Import this collection + environment.\n2) Set {{baseUrl}} and {{accessToken}} (JWT access token).\n3) Optional: set {{reviewId}} to an existing review UUID (public_id).\n\nAuth: Bearer {{accessToken}}."
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8001" },
+		{ "key": "accessToken", "value": "" },
+		{ "key": "reviewId", "value": "00000000-0000-0000-0000-000000000000" }
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+	},
+	"item": [
+		{
+			"name": "Tutor Dashboard — Reviews",
+			"item": [
+				{
+					"name": "GET Tutor Reviews List (default)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/reviews/?page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "reviews", ""],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "page_size", "value": "20" }
+							]
+						},
+						"description": "List tutor's own reviews. Requires JWT + tutor role.\n\nQuery params:\n- rating=1..5 (optional)\n- has_reply=true|false (optional)\n- ordering=created_at|-created_at (optional; default newest first)\n- page, page_size"
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"url": {
+									"raw": "{{baseUrl}}/v1/tutors/me/reviews/?page=1&page_size=20",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "tutors", "me", "reviews", ""],
+									"query": [
+										{ "key": "page", "value": "1" },
+										{ "key": "page_size", "value": "20" }
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/json" }
+							],
+							"body": "{\n  \"count\": 128,\n  \"results\": [\n    {\n      \"id\": \"b5c1c4d7-5ff5-4ed5-bfdb-9f3a2235b2c8\",\n      \"studentName\": \"Michael Chen\",\n      \"studentAvatar\": null,\n      \"studentLevel\": \"beginner\",\n      \"subject\": \"English\",\n      \"duration\": 45,\n      \"totalLessonsWithTutor\": 12,\n      \"rating\": 5,\n      \"comment\": \"Best tutor I've ever had...\",\n      \"lessonDate\": \"2024-01-24\",\n      \"reviewedAt\": \"2024-01-25\",\n      \"helpfulCount\": 7,\n      \"reply\": {\n        \"text\": \"Thank you so much!\",\n        \"repliedAt\": \"2024-01-26\"\n      }\n    },\n    {\n      \"id\": \"45b20235-260c-4a9d-9f59-7d9b2a044c0c\",\n      \"studentName\": \"Aisha Karimova\",\n      \"studentAvatar\": \"https://cdn.example.com/avatars/aisha.jpg\",\n      \"studentLevel\": \"advanced\",\n      \"subject\": \"IELTS\",\n      \"duration\": 90,\n      \"totalLessonsWithTutor\": 3,\n      \"rating\": 4,\n      \"comment\": \"Very helpful and clear explanations.\",\n      \"lessonDate\": \"2024-02-01\",\n      \"reviewedAt\": \"2024-02-02\",\n      \"helpfulCount\": 0,\n      \"reply\": null\n    }\n  ]\n}"
+						},
+						{
+							"name": "401 Not Authenticated (problem+json)",
+							"originalRequest": {
+								"method": "GET",
+								"header": [{ "key": "Accept", "value": "application/json" }],
+								"url": {
+									"raw": "{{baseUrl}}/v1/tutors/me/reviews/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "tutors", "me", "reviews", ""]
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/not-authenticated\",\n  \"title\": \"Authentication required\",\n  \"status\": 401,\n  \"detail\": \"Authentication required\",\n  \"code\": \"NOT_AUTHENTICATED\"\n}"
+						},
+						{
+							"name": "403 Tutor Only (problem+json)",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"url": {
+									"raw": "{{baseUrl}}/v1/tutors/me/reviews/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "tutors", "me", "reviews", ""]
+								}
+							},
+							"status": "Forbidden",
+							"code": 403,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/permission-denied\",\n  \"title\": \"Permission denied\",\n  \"status\": 403,\n  \"detail\": \"Permission denied\",\n  \"code\": \"PERMISSION_DENIED\"\n}"
+						}
+					]
+				},
+				{
+					"name": "GET Tutor Reviews List (filter: rating=5)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/reviews/?rating=5&page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "reviews", ""],
+							"query": [
+								{ "key": "rating", "value": "5" },
+								{ "key": "page", "value": "1" },
+								{ "key": "page_size", "value": "20" }
+							]
+						},
+						"description": "Filter by rating."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Tutor Reviews List (filter: has_reply=true)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/reviews/?has_reply=true&page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "reviews", ""],
+							"query": [
+								{ "key": "has_reply", "value": "true" },
+								{ "key": "page", "value": "1" },
+								{ "key": "page_size", "value": "20" }
+							]
+						},
+						"description": "Filter by replied reviews only."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Tutor Reviews List (filter: has_reply=false)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/reviews/?has_reply=false&page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "reviews", ""],
+							"query": [
+								{ "key": "has_reply", "value": "false" },
+								{ "key": "page", "value": "1" },
+								{ "key": "page_size", "value": "20" }
+							]
+						},
+						"description": "Filter by not-replied reviews only."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tutor Dashboard — Ratings",
+			"item": [
+				{
+					"name": "GET Ratings Summary (overview)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/ratings/summary/",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "ratings", "summary", ""]
+						},
+						"description": "Average rating, total reviews, last 30 days average, and distribution. Requires JWT + tutor role."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"url": {
+									"raw": "{{baseUrl}}/v1/tutors/me/ratings/summary/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "tutors", "me", "ratings", "summary", ""]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/json" }
+							],
+							"body": "{\n  \"averageRating\": 4.5,\n  \"totalReviews\": 128,\n  \"last30DaysAverage\": 4.7,\n  \"distribution\": {\n    \"5\": 72,\n    \"4\": 35,\n    \"3\": 14,\n    \"2\": 5,\n    \"1\": 2\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Reviews — Reply",
+			"item": [
+				{
+					"name": "POST Reply to Review (one-time)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reply\": \"Thank you for your feedback!\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/reply/",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "reviews", "{{reviewId}}", "reply", ""]
+						},
+						"description": "Reply to a review (only tutor who owns the review).\n\nRules:\n- Only one reply per review\n- Reply text: 3..1000 chars\n- 409 if already replied\n- 403 if trying to reply to someone else's review\n- 404 if review not found"
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Content-Type", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reply\": \"Thank you for your feedback!\"\n}",
+									"options": { "raw": { "language": "json" } }
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/reply/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "reviews", "{{reviewId}}", "reply", ""]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/json" }
+							],
+							"body": "{\n  \"ok\": true\n}"
+						},
+						{
+							"name": "400 Validation Error (problem+json)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Content-Type", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reply\": \"ok\"\n}",
+									"options": { "raw": { "language": "json" } }
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/reply/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "reviews", "{{reviewId}}", "reply", ""]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/validation-error\",\n  \"title\": \"Validation error\",\n  \"status\": 400,\n  \"detail\": \"Validation error\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": {\n    \"reply\": [\"Ensure this field has at least 3 characters.\"]\n  }\n}"
+						},
+						{
+							"name": "403 Not Allowed (problem+json)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Content-Type", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reply\": \"Thanks\"\n}",
+									"options": { "raw": { "language": "json" } }
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/reply/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "reviews", "{{reviewId}}", "reply", ""]
+								}
+							},
+							"status": "Forbidden",
+							"code": 403,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/review-reply-not-allowed\",\n  \"title\": \"This action is forbidden\",\n  \"status\": 403,\n  \"detail\": \"You are not allowed to reply to this review\",\n  \"code\": \"REVIEW_REPLY_NOT_ALLOWED\"\n}"
+						},
+						{
+							"name": "404 Review Not Found (problem+json)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Content-Type", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reply\": \"Thanks\"\n}",
+									"options": { "raw": { "language": "json" } }
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/reviews/00000000-0000-0000-0000-000000000000/reply/",
+									"host": ["{{baseUrl}}"],
+									"path": [
+										"v1",
+										"reviews",
+										"00000000-0000-0000-0000-000000000000",
+										"reply",
+										""
+									]
+								}
+							},
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/review-not-found\",\n  \"title\": \"Not found\",\n  \"status\": 404,\n  \"detail\": \"Review not found\",\n  \"code\": \"REVIEW_NOT_FOUND\"\n}"
+						},
+						{
+							"name": "409 Reply Already Exists (problem+json)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{ "key": "Accept", "value": "application/json" },
+									{ "key": "Content-Type", "value": "application/json" },
+									{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reply\": \"Thanks again\"\n}",
+									"options": { "raw": { "language": "json" } }
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/reply/",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "reviews", "{{reviewId}}", "reply", ""]
+								}
+							},
+							"status": "Conflict",
+							"code": 409,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{ "key": "Content-Type", "value": "application/problem+json" }
+							],
+							"body": "{\n  \"type\": \"https://api.limify.uz/errors/review-reply-already-exists\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"A reply to this review already exists\",\n  \"code\": \"REVIEW_REPLY_ALREADY_EXISTS\"\n}"
+						}
+					]
+				}
+			]
+		}
+	]
+}

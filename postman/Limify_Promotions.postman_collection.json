@@ -1,0 +1,995 @@
+{
+	"info": {
+		"name": "Limify - Promotions (v1)",
+		"description": "Collection for testing Sponsored Carousel (Promotions) + self-serve tutor endpoints + admin.limify.uz admin APIs + MVP FreedomPay webhook.\n\nModeration-required flow:\n- Tutor creates creative (draft) -> submit for review (pending)\n- Admin approves creative (active)\n- Tutor creates campaign + pays\n- Only APPROVED creative + PAID campaign can appear in public /v1/promotions\n\nVariables expected (use Environment or Collection variables):\n- limify_url (must include trailing /v1/), e.g. http://localhost:8001/v1/\n- limify_access_token (Bearer JWT for tutor/user)\n- limify_admin_access_token (Bearer JWT for is_staff user)\n\nNotes:\n- Backend supports BOTH Authorization: Bearer and HttpOnly cookies. This collection uses Bearer tokens for easier Postman testing.\n- Tutor endpoints require request.user.tutor_profile (approved). If you get 403 'Tutor profile required', ensure the logged-in user has a TutorProfile.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{limify_access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8001/v1/" },
+		{ "key": "limify_access_token", "value": "" },
+		{ "key": "limify_admin_access_token", "value": "" },
+
+		{ "key": "limify_phone", "value": "+998901111111" },
+		{ "key": "limify_password", "value": "Secret123!" },
+		{ "key": "limify_device_id", "value": "postman-device-1" },
+
+		{ "key": "limify_admin_phone", "value": "+998902222222" },
+		{ "key": "limify_admin_password", "value": "Secret123!" },
+
+		{ "key": "promo_package_id", "value": "" },
+		{ "key": "promo_creative_id", "value": "" },
+		{ "key": "promo_campaign_id", "value": "" },
+		{ "key": "promo_payment_id", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login (Tutor/User) -> sets limify_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('limify_access_token', data.accessToken);",
+									"}",
+									"if (data && data.user && data.user.id) {",
+									"  pm.collectionVariables.set('limify_user_id', String(data.user.id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{limify_phone}}\",\n  \"password\": \"{{limify_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Login (Admin) -> sets limify_admin_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('limify_admin_access_token', data.accessToken);",
+									"}",
+									"if (data && data.user && data.user.roles) {",
+									"  pm.collectionVariables.set('limify_admin_roles', JSON.stringify(data.user.roles));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{limify_admin_phone}}\",\n  \"password\": \"{{limify_admin_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Refresh access token (cookie or refreshToken)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('limify_access_token', data.accessToken);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}auth/token/refresh"
+					}
+				},
+				{
+					"name": "Me",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}auth/me"
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}auth/token/logout"
+					}
+				}
+			]
+		},
+		{
+			"name": "Happy paths (Moderation-required)",
+			"description": "Run these folders top-to-bottom for an end-to-end verification of the moderation-required promotions flow.",
+			"item": [
+				{
+					"name": "A) Approve first -> Pay -> Public",
+					"item": [
+						{
+							"name": "0. Login (Tutor/User) -> sets limify_access_token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.accessToken) { pm.collectionVariables.set('limify_access_token', data.accessToken); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"phone\": \"{{limify_phone}}\",\n  \"password\": \"{{limify_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+								},
+								"url": "{{limify_url}}auth/login"
+							}
+						},
+						{
+							"name": "1. List packages -> sets promo_package_id (first item)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (!pm.collectionVariables.get('promo_package_id') && data && data.items && data.items.length) { pm.collectionVariables.set('promo_package_id', data.items[0].id); }",
+											"pm.test('has items array', function () { pm.expect(Array.isArray(data.items)).to.eql(true); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"url": "{{limify_url}}me/promotions/packages"
+							}
+						},
+						{
+							"name": "2. Create creative -> sets promo_creative_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+											"var data = pm.response.json();",
+											"if (data && data.id) { pm.collectionVariables.set('promo_creative_id', data.id); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"placement\": \"homepage_carousel\",\n  \"locale\": \"uz\",\n  \"title\": \"Sponsored: English with Ali\",\n  \"subtitle\": \"10+ years experience\",\n  \"imageUrl\": \"https://example.com/promo.jpg\",\n  \"audienceType\": \"general\",\n  \"subjectSlug\": \"english\"\n}"
+								},
+								"url": "{{limify_url}}me/promotions/creatives"
+							}
+						},
+						{
+							"name": "3. Submit creative for review (POST) -> pending",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": { "mode": "raw", "raw": "{}" },
+								"url": "{{limify_url}}me/promotions/creatives/{{promo_creative_id}}/submit"
+							}
+						},
+						{
+							"name": "4. Login (Admin) -> sets limify_admin_access_token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.accessToken) { pm.collectionVariables.set('limify_admin_access_token', data.accessToken); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"phone\": \"{{limify_admin_phone}}\",\n  \"password\": \"{{limify_admin_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+								},
+								"url": "{{limify_url}}auth/login"
+							}
+						},
+						{
+							"name": "5. Admin approve creative (set status=active)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{limify_admin_access_token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"active\"\n}"
+								},
+								"url": "{{limify_url}}admin/promotions/creatives/{{promo_creative_id}}"
+							}
+						},
+						{
+							"name": "6. Create campaign -> sets promo_campaign_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+											"var data = pm.response.json();",
+											"if (data && data.id) { pm.collectionVariables.set('promo_campaign_id', data.id); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"creativeId\": \"{{promo_creative_id}}\",\n  \"packageId\": \"{{promo_package_id}}\"\n}"
+								},
+								"url": "{{limify_url}}me/promotions/campaigns"
+							}
+						},
+						{
+							"name": "7. Checkout campaign -> sets promo_payment_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.paymentId) { pm.collectionVariables.set('promo_payment_id', data.paymentId); }",
+											"if (data && data.redirectUrl) { pm.collectionVariables.set('promo_redirect_url', data.redirectUrl); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": { "mode": "raw", "raw": "{}" },
+								"url": "{{limify_url}}me/promotions/campaigns/{{promo_campaign_id}}/checkout"
+							}
+						},
+						{
+							"name": "8. FreedomPay webhook (MVP) -> mark paid",
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"paymentId\": \"{{promo_payment_id}}\",\n  \"success\": true,\n  \"providerRef\": \"postman-demo\"\n}"
+								},
+								"url": "{{limify_url}}payments/freedompay/webhook"
+							}
+						},
+						{
+							"name": "9. Public: List promotions (homepage_carousel)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"url": "{{limify_url}}promotions?placement=homepage_carousel&locale=uz&limit=6"
+							}
+						}
+					]
+				},
+				{
+					"name": "B) Pay first -> Approve -> Public",
+					"item": [
+						{
+							"name": "0. Login (Tutor/User) -> sets limify_access_token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.accessToken) { pm.collectionVariables.set('limify_access_token', data.accessToken); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"phone\": \"{{limify_phone}}\",\n  \"password\": \"{{limify_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+								},
+								"url": "{{limify_url}}auth/login"
+							}
+						},
+						{
+							"name": "1. List packages -> sets promo_package_id (first item)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (!pm.collectionVariables.get('promo_package_id') && data && data.items && data.items.length) { pm.collectionVariables.set('promo_package_id', data.items[0].id); }",
+											"pm.test('has items array', function () { pm.expect(Array.isArray(data.items)).to.eql(true); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"url": "{{limify_url}}me/promotions/packages"
+							}
+						},
+						{
+							"name": "2. Create creative -> sets promo_creative_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+											"var data = pm.response.json();",
+											"if (data && data.id) { pm.collectionVariables.set('promo_creative_id', data.id); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"placement\": \"homepage_carousel\",\n  \"locale\": \"uz\",\n  \"title\": \"Sponsored: English with Ali\",\n  \"subtitle\": \"10+ years experience\",\n  \"imageUrl\": \"https://example.com/promo.jpg\",\n  \"audienceType\": \"general\",\n  \"subjectSlug\": \"english\"\n}"
+								},
+								"url": "{{limify_url}}me/promotions/creatives"
+							}
+						},
+						{
+							"name": "3. Submit creative for review (POST) -> pending",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": { "mode": "raw", "raw": "{}" },
+								"url": "{{limify_url}}me/promotions/creatives/{{promo_creative_id}}/submit"
+							}
+						},
+						{
+							"name": "4. Create campaign -> sets promo_campaign_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+											"var data = pm.response.json();",
+											"if (data && data.id) { pm.collectionVariables.set('promo_campaign_id', data.id); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"creativeId\": \"{{promo_creative_id}}\",\n  \"packageId\": \"{{promo_package_id}}\"\n}"
+								},
+								"url": "{{limify_url}}me/promotions/campaigns"
+							}
+						},
+						{
+							"name": "5. Checkout campaign -> sets promo_payment_id",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.paymentId) { pm.collectionVariables.set('promo_payment_id', data.paymentId); }",
+											"if (data && data.redirectUrl) { pm.collectionVariables.set('promo_redirect_url', data.redirectUrl); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": { "mode": "raw", "raw": "{}" },
+								"url": "{{limify_url}}me/promotions/campaigns/{{promo_campaign_id}}/checkout"
+							}
+						},
+						{
+							"name": "6. FreedomPay webhook (MVP) -> mark paid",
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"paymentId\": \"{{promo_payment_id}}\",\n  \"success\": true,\n  \"providerRef\": \"postman-demo\"\n}"
+								},
+								"url": "{{limify_url}}payments/freedompay/webhook"
+							}
+						},
+						{
+							"name": "7. Login (Admin) -> sets limify_admin_access_token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+											"var data = pm.response.json();",
+											"if (data && data.accessToken) { pm.collectionVariables.set('limify_admin_access_token', data.accessToken); }"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"phone\": \"{{limify_admin_phone}}\",\n  \"password\": \"{{limify_admin_password}}\",\n  \"deviceId\": \"{{limify_device_id}}\"\n}"
+								},
+								"url": "{{limify_url}}auth/login"
+							}
+						},
+						{
+							"name": "8. Admin approve creative (set status=active)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{limify_admin_access_token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{ "key": "Content-Type", "value": "application/json" }
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"active\"\n}"
+								},
+								"url": "{{limify_url}}admin/promotions/creatives/{{promo_creative_id}}"
+							}
+						},
+						{
+							"name": "9. Public: List promotions (homepage_carousel)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"url": "{{limify_url}}promotions?placement=homepage_carousel&locale=uz&limit=6"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Promotions (Public)",
+			"item": [
+				{
+					"name": "List promotions (homepage_carousel)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}promotions?placement=homepage_carousel&locale=uz&limit=6"
+					}
+				}
+			]
+		},
+		{
+			"name": "Promotions (Tutor /v1/me)",
+			"item": [
+				{
+					"name": "List packages -> sets promo_package_id (first item)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (!pm.collectionVariables.get('promo_package_id') && data && data.items && data.items.length) {",
+									"  pm.collectionVariables.set('promo_package_id', data.items[0].id);",
+									"}",
+									"pm.test('has items array', function () { pm.expect(Array.isArray(data.items)).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}me/promotions/packages"
+					}
+				},
+				{
+					"name": "List creatives",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}me/promotions/creatives"
+					}
+				},
+				{
+					"name": "Create creative -> sets promo_creative_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) { pm.collectionVariables.set('promo_creative_id', data.id); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"placement\": \"homepage_carousel\",\n  \"locale\": \"uz\",\n  \"title\": \"Sponsored: English with Ali\",\n  \"subtitle\": \"10+ years experience\",\n  \"imageUrl\": \"https://example.com/promo.jpg\",\n  \"audienceType\": \"general\",\n  \"subjectSlug\": \"english\"\n}"
+						},
+						"url": "{{limify_url}}me/promotions/creatives"
+					}
+				},
+				{
+					"name": "Update creative (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Sponsored: English with Ali (Updated)\",\n  \"subtitle\": \"Updated subtitle\"\n}"
+						},
+						"url": "{{limify_url}}me/promotions/creatives/{{promo_creative_id}}"
+					}
+				},
+				{
+					"name": "Submit creative for review (POST)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}me/promotions/creatives/{{promo_creative_id}}/submit"
+					}
+				},
+				{
+					"name": "Create campaign -> sets promo_campaign_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) { pm.collectionVariables.set('promo_campaign_id', data.id); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"creativeId\": \"{{promo_creative_id}}\",\n  \"packageId\": \"{{promo_package_id}}\"\n}"
+						},
+						"url": "{{limify_url}}me/promotions/campaigns"
+					}
+				},
+				{
+					"name": "List campaigns -> sets promo_campaign_id (first item)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (!pm.collectionVariables.get('promo_campaign_id') && data && data.items && data.items.length) {",
+									"  pm.collectionVariables.set('promo_campaign_id', data.items[0].id);",
+									"}",
+									"pm.test('has items array', function () { pm.expect(Array.isArray(data.items)).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}me/promotions/campaigns"
+					}
+				},
+				{
+					"name": "Checkout campaign -> sets promo_payment_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.paymentId) { pm.collectionVariables.set('promo_payment_id', data.paymentId); }",
+									"if (data && data.redirectUrl) { pm.collectionVariables.set('promo_redirect_url', data.redirectUrl); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}me/promotions/campaigns/{{promo_campaign_id}}/checkout"
+					}
+				}
+			]
+		},
+		{
+			"name": "Promotions (Payments)",
+			"item": [
+				{
+					"name": "FreedomPay webhook (MVP) -> mark paid",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentId\": \"{{promo_payment_id}}\",\n  \"success\": true,\n  \"providerRef\": \"postman-demo\"\n}"
+						},
+						"url": "{{limify_url}}payments/freedompay/webhook"
+					}
+				}
+			]
+		},
+		{
+			"name": "Promotions (Admin /v1/admin)",
+			"item": [
+				{
+					"name": "Admin: List creatives",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"url": "{{limify_url}}admin/promotions/creatives"
+					}
+				},
+				{
+					"name": "Admin: Approve creative (set status=active)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+						"url": "{{limify_url}}admin/promotions/creatives/{{promo_creative_id}}"
+					}
+				},
+				{
+					"name": "Admin: Reject creative (set status=rejected)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"rejected\"\n}"
+						},
+						"url": "{{limify_url}}admin/promotions/creatives/{{promo_creative_id}}"
+					}
+				},
+				{
+					"name": "Admin: List packages",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"url": "{{limify_url}}admin/promotions/packages"
+					}
+				},
+				{
+					"name": "Admin: Create package",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"bronze\",\n  \"name\": \"Bronze\",\n  \"placement\": \"homepage_carousel\",\n  \"durationDays\": 7,\n  \"slots\": 1,\n  \"priceMinorUzs\": 50000,\n  \"currency\": \"UZS\",\n  \"isActive\": true\n}"
+						},
+						"url": "{{limify_url}}admin/promotions/packages"
+					}
+				},
+				{
+					"name": "Admin: Patch package (uses promo_package_id)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"priceMinorUzs\": 60000,\n  \"isActive\": true\n}"
+						},
+						"url": "{{limify_url}}admin/promotions/packages/{{promo_package_id}}"
+					}
+				},
+				{
+					"name": "Admin: List campaigns",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"url": "{{limify_url}}admin/promotions/campaigns"
+					}
+				},
+				{
+					"name": "Admin: Patch campaign (status/priority)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"active\",\n  \"priority\": 80\n}"
+						},
+						"url": "{{limify_url}}admin/promotions/campaigns/{{promo_campaign_id}}"
+					}
+				},
+				{
+					"name": "Admin: Mark campaign paid (MVP fallback)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limify_admin_access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}admin/promotions/campaigns/{{promo_campaign_id}}/mark-paid"
+					}
+				}
+			]
+		}
+	]
+}

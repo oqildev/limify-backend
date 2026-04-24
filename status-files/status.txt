@@ -1,0 +1,128 @@
+======================== PROJECT STATUS ========================
+Last Updated: 2025-11-30
+
+1. TUGATILGAN MODULLAR (COMPLETED MODULES)
+------------------------------------------------------------
+
+✅ Auth & Onboarding
+   - To'liq ro'yxatdan o'tish (Student & Tutor)
+   - Login / Logout / Token Refresh
+   - Onboarding qadamlari va status nazorati
+
+✅ Tutor Core (O'qituvchi Tizimi)
+   - Profile Management (Bio, Experience, Languages)
+   - Subject & Price Management (Fanlar va narxlar)
+   - Media (Avatar, Video Intro)
+   - Availability (Haftalik jadval, Exceptions, Time-off, Quick Settings)
+   - Dashboard Stats (Statistika)
+
+✅ Student Core (O'quvchi Tizimi)
+   - Learning Profile
+   - Dashboard & Bookings Summary
+   - Lessons History
+
+✅ Booking System (Bron qilish)
+   - Request -> Accept/Reject -> Payment -> Confirm flow
+   - Reschedule & Cancel logic
+   - Idempotency support
+   - ICS Calendar export
+   - Receipt generation
+
+✅ Payments (To'lovlar)
+   - Payment Intent creation
+   - Webhook processing (Provider integration)
+   - Transaction status
+
+✅ Lesson (Dars)
+   - Video lesson join link generation
+   - Token generation for video room
+
+✅ Catalog
+   - Subjects & Tags management
+
+2. QISMAN TAYYOR / JARAYONDA (PARTIAL / IN PROGRESS)
+------------------------------------------------------------
+⚠️ Messaging
+   - Faqat attachment presign mavjud. Chat API to'liq emas.
+
+⚠️ Reviews
+   - Modellar mavjud, lekin API endpointlar hali yo'q.
+
+⚠️ Notifications
+   - Integration health check bor. To'liq notifikatsiya tizimi (SMS/Push) logikasi ko'rinmadi.
+
+3. API ENDPOINTLAR RO'YXATI (IMPLEMENTED APIS)
+------------------------------------------------------------
+
+[AUTH]
+POST /v1/auth/signup/start
+POST /v1/auth/signup/resend
+POST /v1/auth/signup/verify
+POST /v1/auth/login
+POST /v1/auth/token/refresh
+POST /v1/auth/token/logout
+GET  /v1/onboarding/status
+GET  /v1/onboarding/steps
+
+[STUDENT]
+PATCH /v1/students/onboarding/profile
+POST  /v1/students/onboarding/complete
+GET   /v1/students/me
+GET   /v1/students/me/bookings/summary
+GET   /v1/students/me/lessons
+GET   /v1/students/me/lessons/history
+GET   /v1/students/me/schedule/export
+
+[TUTOR - PUBLIC]
+GET /v1/tutors
+GET /v1/tutors/{id}
+GET /v1/tutors/{id}/reviews
+GET /v1/tutors/{id}/availability
+
+[TUTOR - PRIVATE]
+PATCH /v1/tutors/onboarding/profile-basic
+PATCH /v1/tutors/onboarding/qualification
+POST  /v1/tutors/onboarding/submit
+GET   /v1/tutors/me
+PUT   /v1/tutors/me/avatar
+PUT   /v1/tutors/me/video-intro
+GET   /v1/tutors/me/subjects
+POST  /v1/tutors/me/subjects
+DELETE /v1/tutors/me/subjects/{id}
+PATCH  /v1/tutors/me/subjects/{id}/price
+GET   /v1/tutors/me/stats
+
+[TUTOR - AVAILABILITY]
+GET   /v1/tutors/me/availability/template
+PUT   /v1/tutors/me/availability/template
+POST  /v1/tutors/me/availability/exceptions
+DELETE /v1/tutors/me/availability/exceptions
+GET   /v1/tutors/me/availability/slots
+GET   /v1/tutors/me/quick-settings
+PUT   /v1/tutors/me/quick-settings
+POST  /v1/tutors/me/time-off
+
+[BOOKING]
+POST /v1/bookings
+GET  /v1/bookings/{id}
+POST /v1/bookings/{id}/confirm
+POST /v1/bookings/{id}/cancel
+POST /v1/bookings/{id}/reschedule
+GET  /v1/bookings/{id}/ics
+GET  /v1/bookings/{id}/receipt
+POST /v1/tutor/booking-requests/{id}/accept
+POST /v1/tutor/booking-requests/{id}/reject
+GET  /v1/tutors/me/bookings
+
+[LESSON]
+GET  /v1/lessons/{id}/join-url
+POST /v1/lessons/{id}/join
+
+[PAYMENTS]
+POST /v1/payments/intent
+GET  /v1/payments/status/{id}
+POST /v1/payments/webhook
+
+[SYSTEM]
+GET /v1/healthz
+GET /v1/integrations/health/sms/

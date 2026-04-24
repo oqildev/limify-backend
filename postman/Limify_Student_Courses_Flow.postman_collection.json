@@ -1,0 +1,354 @@
+{
+	"info": {
+		"name": "Limify - Student Courses Flow (v1)",
+		"description": "Student uchun kurs (Group Courses) flow: course browse → subscribe → checkout (FreedomPay) → subscription active → sessions → Jitsi join.\n\nPayment Flow:\n1. POST /v1/subscriptions/subscribe → PENDING subscription + payment yaratiladi\n2. POST /v1/subscriptions/{id}/checkout → FreedomPay redirect URL olasiz\n3. To'lov muvaffaqiyatli → webhook chaqiriladi (yoki qo'lda test qilish mumkin)\n4. Subscription ACTIVE bo'ladi → student darsga qo'shilishi mumkin\n\nAuth: Bu collection Bearer token bilan ishlaydi (cookie kerak emas).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8001/v1/" },
+		{ "key": "student_phone", "value": "+998900000402" },
+		{ "key": "student_password", "value": "pass12345" },
+		{ "key": "student_device_id", "value": "postman-student-device" },
+		{ "key": "student_access_token", "value": "" },
+		{ "key": "student_user_id", "value": "" },
+		{ "key": "course_id", "value": "" },
+		{ "key": "subscription_id", "value": "" },
+		{ "key": "payment_id", "value": "" },
+		{ "key": "session_id", "value": "" },
+		{ "key": "jitsi_room", "value": "" },
+		{ "key": "jitsi_token", "value": "" }
+	],
+	"item": [
+		{
+			"name": "1) Auth (Student)",
+			"item": [
+				{
+					"name": "Login -> sets student_access_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.accessToken) pm.collectionVariables.set('student_access_token', data.accessToken);",
+									"if (data && data.user && data.user.id) pm.collectionVariables.set('student_user_id', String(data.user.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{student_phone}}\",\n  \"password\": \"{{student_password}}\",\n  \"deviceId\": \"{{student_device_id}}\"\n}"
+						},
+						"url": "{{limify_url}}auth/login"
+					}
+				},
+				{
+					"name": "Me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}auth/me"
+					}
+				}
+			]
+		},
+		{
+			"name": "2) Browse Courses (Public)",
+			"item": [
+				{
+					"name": "List Courses (published) -> sets course_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && Array.isArray(data.items) && data.items.length) {",
+									"  pm.collectionVariables.set('course_id', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}courses?limit=20&offset=0"
+					}
+				},
+				{
+					"name": "Course Detail (public)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}courses/{{course_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "3) Subscribe + Payment (FreedomPay)",
+			"item": [
+				{
+					"name": "Subscribe to Course -> sets subscription_id (PENDING)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"var data = pm.response.json();",
+									"if (data && data.id) pm.collectionVariables.set('subscription_id', String(data.id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseId\": \"{{course_id}}\"\n}"
+						},
+						"url": "{{limify_url}}subscriptions/subscribe"
+					}
+				},
+				{
+					"name": "Checkout (FreedomPay) -> sets payment_id + redirectUrl",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.paymentId) pm.collectionVariables.set('payment_id', String(data.paymentId));",
+									"console.log('Redirect to:', data.redirectUrl);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}/checkout"
+					}
+				},
+				{
+					"name": "Webhook (simulate success) -> activates subscription",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"console.log('Subscription status:', data.subscriptionStatus);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentId\": \"{{payment_id}}\",\n  \"success\": true,\n  \"providerRef\": \"MOCK_REF_12345\"\n}"
+						},
+						"url": "{{limify_url}}subscriptions/payments/freedompay/webhook"
+					}
+				},
+				{
+					"name": "My Subscriptions (check ACTIVE)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}subscriptions"
+					}
+				},
+				{
+					"name": "Subscription Detail + Payments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}"
+					}
+				},
+				{
+					"name": "Cancel Subscription (at period end)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"No longer needed\",\n  \"immediate\": false\n}"
+						},
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "4) Sessions + Join (Jitsi)",
+			"item": [
+				{
+					"name": "List Course Sessions -> sets session_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && Array.isArray(data.items) && data.items.length) {",
+									"  pm.collectionVariables.set('session_id', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}courses/{{course_id}}/sessions?upcoming=true"
+					}
+				},
+				{
+					"name": "Join Lesson (Jitsi JWT) -> sets jitsi_room + jitsi_token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"var data = pm.response.json();",
+									"if (data && data.room) pm.collectionVariables.set('jitsi_room', String(data.room));",
+									"if (data && data.token) pm.collectionVariables.set('jitsi_token', String(data.token));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": "{{limify_url}}lessons/{{session_id}}/join"
+					}
+				}
+			]
+		},
+		{
+			"name": "5) Student Pages (Optional)",
+			"item": [
+				{
+					"name": "Student Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}student/dashboard"
+					}
+				},
+				{
+					"name": "Student Me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}students/me"
+					}
+				},
+				{
+					"name": "My Lessons List",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}students/me/lessons"
+					}
+				},
+				{
+					"name": "My Lessons History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_access_token}}"
+							}
+						],
+						"url": "{{limify_url}}students/me/lessons/history"
+					}
+				}
+			]
+		}
+	]
+}

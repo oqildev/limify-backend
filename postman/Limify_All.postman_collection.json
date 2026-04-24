@@ -1,0 +1,4901 @@
+{
+  "info": {
+    "name": "Limify — All APIs",
+    "description": "Limify platforma uchun REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const token = pm.collectionVariables.get('accessToken');",
+          "if (token) {",
+          "  pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${token}` });",
+          "} else {",
+          "  pm.request.headers.remove('Authorization');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Fees",
+          "item": [
+            {
+              "name": "List & create fees",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/fees"
+              },
+              "response": [
+                {
+                  "name": "Example 200",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/v1/admin/fees"
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "[\n  {\n    \"id\": 0,\n    \"key\": \"string\",\n    \"percent\": 0,\n    \"is_active\": false,\n    \"valid_from\": \"2026-01-11T12:00:00Z\",\n    \"valid_to\": \"2026-01-11T12:00:00Z\",\n    \"created_at\": \"2026-01-11T12:00:00Z\",\n    \"updated_at\": \"2026-01-11T12:00:00Z\"\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "List & create fees",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/fees"
+              },
+              "response": [
+                {
+                  "name": "Example 200",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/v1/admin/fees"
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "[\n  {\n    \"id\": 0,\n    \"key\": \"string\",\n    \"percent\": 0,\n    \"is_active\": false,\n    \"valid_from\": \"2026-01-11T12:00:00Z\",\n    \"valid_to\": \"2026-01-11T12:00:00Z\",\n    \"created_at\": \"2026-01-11T12:00:00Z\",\n    \"updated_at\": \"2026-01-11T12:00:00Z\"\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "Retrieve/Update/Delete fee",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/fees/:id"
+              }
+            },
+            {
+              "name": "Retrieve/Update/Delete fee",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/fees/:id"
+              }
+            },
+            {
+              "name": "Retrieve/Update/Delete fee",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/fees/:id"
+              },
+              "response": [
+                {
+                  "name": "Example 204",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/v1/admin/fees/:id"
+                  },
+                  "status": "OK",
+                  "code": 204,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "item": [
+        {
+          "name": "admin_promotions_campaigns_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/campaigns"
+          }
+        },
+        {
+          "name": "admin_promotions_campaigns_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/campaigns/:id"
+          }
+        },
+        {
+          "name": "admin_promotions_campaigns_mark_paid_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/campaigns/:id/mark-paid"
+          }
+        },
+        {
+          "name": "admin_promotions_creatives_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/creatives"
+          }
+        },
+        {
+          "name": "admin_promotions_creatives_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/creatives/:id"
+          }
+        },
+        {
+          "name": "admin_promotions_packages_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/packages"
+          }
+        },
+        {
+          "name": "admin_promotions_packages_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/packages"
+          }
+        },
+        {
+          "name": "admin_promotions_packages_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/promotions/packages/:id"
+          }
+        },
+        {
+          "name": "admin_tutors_approve_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/tutors/:tutor_id/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/tutors/:tutor_id/approve",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "admin_tutors_reject_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/tutors/:tutor_id/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/tutors/:tutor_id/reject",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "admin_tutors_reviews_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/admin/tutors/reviews"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/admin/tutors/reviews"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "auth_login_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+998900000001\",\n  \"password\": \"coder777999\",\n  \"rememberMe\": false,\n  \"deviceId\": \"device-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"+998900000001\",\n  \"password\": \"coder777999\",\n  \"rememberMe\": false,\n  \"deviceId\": \"device-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  let data = {};",
+                  "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "",
+                  "  const access = data.accessToken || data.access_token || data.access;",
+                  "  const refresh = data.refreshToken || data.refresh_token || data.refresh;",
+                  "",
+                  "  if (access) pm.collectionVariables.set('accessToken', access);",
+                  "  if (refresh) pm.collectionVariables.set('refreshToken', refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "auth_me_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/me"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/me"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "auth_signup_resend_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/signup/resend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signupToken\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/signup/resend",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"signupToken\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "auth_signup_start_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/signup/start",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"student\",\n  \"phone\": \"+998900000001\",\n  \"password\": \"coder777999\",\n  \"acceptTerms\": false,\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"birthDate\": \"2026-01-11\",\n  \"location\": \"string\",\n  \"email\": \"user@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/signup/start",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"student\",\n  \"phone\": \"+998900000001\",\n  \"password\": \"coder777999\",\n  \"acceptTerms\": false,\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"birthDate\": \"2026-01-11\",\n  \"location\": \"string\",\n  \"email\": \"user@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "auth_signup_verify_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/signup/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signupToken\": \"string\",\n  \"code\": \"123456\",\n  \"deviceId\": \"device-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/signup/verify",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"signupToken\": \"string\",\n  \"code\": \"123456\",\n  \"deviceId\": \"device-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  let data = {};",
+                  "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "",
+                  "  const access = data.accessToken || data.access_token || data.access;",
+                  "  const refresh = data.refreshToken || data.refresh_token || data.refresh;",
+                  "",
+                  "  if (access) pm.collectionVariables.set('accessToken', access);",
+                  "  if (refresh) pm.collectionVariables.set('refreshToken', refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "auth_token_logout_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/token/logout"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/token/logout"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('accessToken');",
+                  "pm.collectionVariables.unset('refreshToken');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "auth_token_refresh_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/token/refresh"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/auth/token/refresh"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  let data = {};",
+                  "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "",
+                  "  const access = data.accessToken || data.access_token || data.access;",
+                  "  const refresh = data.refreshToken || data.refresh_token || data.refresh;",
+                  "",
+                  "  if (access) pm.collectionVariables.set('accessToken', access);",
+                  "  if (refresh) pm.collectionVariables.set('refreshToken', refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "item": [
+        {
+          "name": "Subscribe to a course (legacy alias: /bookings)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 201",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/bookings",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"isIndividual\": false,\n  \"tutorName\": \"string\",\n  \"status\": \"pending\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"currentPeriodStart\": \"2026-01-11\",\n  \"currentPeriodEnd\": \"2026-01-11\",\n  \"monthlyPriceUzs\": 0,\n  \"monthsRemaining\": 0,\n  \"totalPaid\": 0,\n  \"nextPaymentDate\": \"string\",\n  \"cancelAtPeriodEnd\": false,\n  \"createdAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversations",
+      "item": [
+        {
+          "name": "Presign upload URL for a chat attachment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/conversations/:conversation_id/attachments/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0,\n  \"messageId\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/conversations/:conversation_id/attachments/presign",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0,\n  \"messageId\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Presign download URL for a chat attachment (private)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/conversations/:conversation_id/attachments/presign-download?key=string"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/conversations/:conversation_id/attachments/presign-download?key=string"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "courses",
+      "item": [
+        {
+          "name": "List courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/courses?limit=0&offset=0&status=string&subject=string&tutor=0&type=string"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/courses?limit=0&offset=0&status=string&subject=string&tutor=0&type=string"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000000\",\n    \"title\": \"string\",\n    \"description\": \"string\",\n    \"courseType\": \"individual\",\n    \"isIndividual\": false,\n    \"subjectName\": \"string\",\n    \"subjectSlug\": \"string\",\n    \"tutorName\": \"string\",\n    \"tutorAvatarUrl\": \"https://example.com\",\n    \"levels\": [\n      \"string\"\n    ],\n    \"durationMonths\": 0,\n    \"lessonsPerWeek\": 1,\n    \"lessonDurationMinutes\": 30,\n    \"maxStudents\": 1,\n    \"activeStudents\": 0,\n    \"spotsLeft\": 0,\n    \"monthlyPriceUzs\": 50000,\n    \"totalPrice\": 0,\n    \"isEnrollmentOpen\": false,\n    \"startDate\": \"2026-01-11\",\n    \"status\": \"draft\",\n    \"coverImageUrl\": \"https://example.com\",\n    \"schedules\": [\n      {\n        \"weekday\": null,\n        \"weekdayName\": null,\n        \"start_time\": null\n      }\n    ],\n    \"createdAt\": \"2026-01-11T12:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get group course details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/courses/:course_id"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/courses/:course_id"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"courseType\": \"individual\",\n  \"isIndividual\": false,\n  \"subjectName\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"tutorName\": \"string\",\n  \"tutorAvatarUrl\": \"https://example.com\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"activeStudents\": 0,\n  \"spotsLeft\": 0,\n  \"monthlyPriceUzs\": 50000,\n  \"totalPrice\": 0,\n  \"isEnrollmentOpen\": false,\n  \"startDate\": \"2026-01-11\",\n  \"status\": \"draft\",\n  \"coverImageUrl\": \"https://example.com\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"weekdayName\": \"string\",\n      \"start_time\": \"string\"\n    }\n  ],\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"tutorId\": 0,\n  \"tutorHeadline\": \"string\",\n  \"tutorRating\": \"string\",\n  \"upcomingSessions\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "List course sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/courses/:course_id/sessions"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/courses/:course_id/sessions"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000000\",\n    \"sessionNumber\": 0,\n    \"courseName\": \"string\",\n    \"courseType\": \"string\",\n    \"title\": \"string\",\n    \"startAt\": \"2026-01-11T12:00:00Z\",\n    \"endAt\": \"2026-01-11T12:00:00Z\",\n    \"durationMinutes\": 0,\n    \"status\": \"scheduled\",\n    \"roomUuid\": \"string\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "item": [
+        {
+          "name": "SMS provider health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/integrations/health/sms/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "lessons",
+      "item": [
+        {
+          "name": "Join lesson (Jitsi JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/lessons/:session_id/join"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/lessons/:session_id/join"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"room\": \"string\",\n  \"token\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "me",
+      "item": [
+        {
+          "name": "me_devices_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/devices"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/me/devices"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "me_devices_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/devices/:id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"deviceId\": \"device-1\",\n  \"platform\": \"string\",\n  \"lastSeen\": \"2026-01-11T12:00:00Z\",\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"pushToken\": \"expo-push-token-xxxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/me/devices/:id",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": 0,\n  \"deviceId\": \"device-1\",\n  \"platform\": \"string\",\n  \"lastSeen\": \"2026-01-11T12:00:00Z\",\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"pushToken\": \"expo-push-token-xxxx\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "me_devices_destroy",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/devices/:id"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/me/devices/:id"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "me_promotions_campaigns_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/campaigns"
+          }
+        },
+        {
+          "name": "me_promotions_campaigns_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/campaigns"
+          }
+        },
+        {
+          "name": "me_promotions_campaigns_checkout_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/campaigns/:id/checkout"
+          }
+        },
+        {
+          "name": "me_promotions_creatives_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/creatives"
+          }
+        },
+        {
+          "name": "me_promotions_creatives_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/creatives"
+          }
+        },
+        {
+          "name": "me_promotions_creatives_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/creatives/:id"
+          }
+        },
+        {
+          "name": "me_promotions_creatives_submit_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/creatives/:id/submit"
+          }
+        },
+        {
+          "name": "me_promotions_creatives_image_presign_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/creatives/image/presign"
+          }
+        },
+        {
+          "name": "me_promotions_packages_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/me/promotions/packages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "onboarding",
+      "item": [
+        {
+          "name": "Get onboarding status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/onboarding/status?role=string"
+          }
+        },
+        {
+          "name": "List onboarding step catalogs for roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/onboarding/steps"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/onboarding/steps"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "item": [
+        {
+          "name": "Get payment status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/payments/:id"
+          }
+        },
+        {
+          "name": "payments_freedompay_webhook_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/payments/freedompay/webhook"
+          }
+        },
+        {
+          "name": "Create payment intent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/payments/intent",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Payments provider webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/payments/webhook",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/payments/webhook",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "promotions",
+      "item": [
+        {
+          "name": "promotions_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/promotions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sessions",
+      "item": [
+        {
+          "name": "End session (tutor only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/sessions/:session_id/end"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/sessions/:session_id/end"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"sessionNumber\": 0,\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"title\": \"string\",\n  \"startAt\": \"2026-01-11T12:00:00Z\",\n  \"endAt\": \"2026-01-11T12:00:00Z\",\n  \"durationMinutes\": 0,\n  \"status\": \"scheduled\",\n  \"roomUuid\": \"string\",\n  \"description\": \"string\",\n  \"participantsCount\": 0,\n  \"attendedCount\": 0,\n  \"recordingUrl\": \"https://example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start session (tutor only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/sessions/:session_id/start"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/sessions/:session_id/start"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"sessionNumber\": 0,\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"title\": \"string\",\n  \"startAt\": \"2026-01-11T12:00:00Z\",\n  \"endAt\": \"2026-01-11T12:00:00Z\",\n  \"durationMinutes\": 0,\n  \"status\": \"scheduled\",\n  \"roomUuid\": \"string\",\n  \"description\": \"string\",\n  \"participantsCount\": 0,\n  \"attendedCount\": 0,\n  \"recordingUrl\": \"https://example.com\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "student",
+      "item": [
+        {
+          "name": "student_dashboard_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/student/dashboard"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/student/dashboard"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"role\": \"string\",\n  \"profileProgress\": {\n    \"ok\": false,\n    \"data\": \"string\",\n    \"error\": \"string\"\n  },\n  \"summaryCards\": null,\n  \"nextLesson\": null,\n  \"recommendedTutors\": null,\n  \"upcomingLessons\": null,\n  \"learningProgress\": null,\n  \"groupSubscriptions\": null,\n  \"upcomingGroupSessions\": null,\n  \"recentMessages\": null,\n  \"tasks\": null,\n  \"reviewsPending\": null,\n  \"notifications\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "students",
+      "item": [
+        {
+          "name": "students_me_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "students_me_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"birthDate\": \"2026-01-11\",\n  \"avatarUrl\": \"https://example.com\",\n  \"location\": \"string\",\n  \"timezone\": \"string\",\n  \"goals\": \"string\",\n  \"level\": \"beginner\",\n  \"subjectSlugs\": [\n    \"string\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"birthDate\": \"2026-01-11\",\n  \"avatarUrl\": \"https://example.com\",\n  \"location\": \"string\",\n  \"timezone\": \"string\",\n  \"goals\": \"string\",\n  \"level\": \"beginner\",\n  \"subjectSlugs\": [\n    \"string\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Student activity feed (humanized)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/activities"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/activities"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"string\",\n      \"type\": \"string\",\n      \"title\": \"string\",\n      \"subtitle\": \"string\",\n      \"icon\": \"string\",\n      \"related_ids\": {\n        \"key\": null\n      },\n      \"created_at\": \"2026-01-11T12:00:00Z\"\n    }\n  ],\n  \"limit\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "students_me_avatar_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/avatar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/avatar",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bookings counters for student",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/bookings/summary"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/bookings/summary"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"upcoming_count\": 0,\n  \"total_count\": 0,\n  \"this_week_count\": 0,\n  \"pending_confirmation_count\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Student lessons list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/lessons"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/lessons"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"string\",\n      \"booking_id\": \"string\",\n      \"tutor\": null,\n      \"subject\": null,\n      \"start_at\": \"2026-01-11T12:00:00Z\",\n      \"end_at\": \"2026-01-11T12:00:00Z\",\n      \"duration_min\": 0,\n      \"price\": null,\n      \"status\": \"string\",\n      \"can_reschedule\": false,\n      \"can_cancel\": false,\n      \"can_download_receipt\": false,\n      \"can_join\": false,\n      \"join_url\": \"https://example.com\",\n      \"receipt_url\": \"https://example.com\"\n    }\n  ],\n  \"next_offset\": 0,\n  \"limit\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Export student lessons history (CSV or PDF stub)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/lessons/export"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/lessons/export"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Student completed/canceled lessons history (cursor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/lessons/history"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/lessons/history"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"string\",\n      \"bookingId\": \"string\",\n      \"tutor\": null,\n      \"subject\": null,\n      \"startAtUTC\": \"2026-01-11T12:00:00Z\",\n      \"endAtUTC\": \"2026-01-11T12:00:00Z\",\n      \"studentTimeZone\": \"string\",\n      \"startAtLocal\": \"2026-01-11T12:00:00Z\",\n      \"endAtLocal\": \"2026-01-11T12:00:00Z\",\n      \"durationMin\": 0,\n      \"price\": null,\n      \"status\": \"string\",\n      \"review\": null,\n      \"reviewWindowEndsAtUTC\": \"2026-01-11T12:00:00Z\",\n      \"permissions\": null,\n      \"materials\": [\n        null\n      ],\n      \"receipt\": null,\n      \"message\": null\n    }\n  ],\n  \"cursor\": \"string\",\n  \"nextCursor\": \"string\",\n  \"limit\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Student lessons summary (completed) and optional monthly/progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/lessons/summary"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/lessons/summary"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"totalCompleted\": 0,\n  \"totalHours\": 0,\n  \"avgRatingGiven\": 0,\n  \"teachersWorkedWith\": 0,\n  \"monthly\": {\n    \"hours\": 0,\n    \"lessons\": 0,\n    \"avgRating\": 0,\n    \"goalProgressPercent\": 0\n  },\n  \"subjectProgress\": [\n    {\n      \"subject\": \"string\",\n      \"percent\": 0\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Export schedule as ICS or CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/schedule/export"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/schedule/export"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "\"string\""
+            }
+          ]
+        },
+        {
+          "name": "Export schedule as ICS or CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/me/schedule/export/"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/me/schedule/export/"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "\"string\""
+            }
+          ]
+        },
+        {
+          "name": "students_onboarding_profile_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/students/onboarding/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goals\": \"string\",\n  \"level\": \"beginner\",\n  \"subjectSlugs\": [\n    \"string\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/students/onboarding/profile",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"goals\": \"string\",\n  \"level\": \"beginner\",\n  \"subjectSlugs\": [\n    \"string\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subjects",
+      "item": [
+        {
+          "name": "subjects_list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/?page=0&page_size=0"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/?page=0&page_size=0"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"count\": 123,\n  \"next\": \"http://api.example.org/accounts/?page=4\",\n  \"previous\": \"http://api.example.org/accounts/?page=2\",\n  \"results\": [\n    {\n      \"id\": 0,\n      \"name\": \"string\",\n      \"slug\": \"string\",\n      \"description\": \"string\",\n      \"levelScheme\": \"string\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "subjects_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/:id/"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/:id/"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 0,\n  \"name\": \"string\",\n  \"slug\": \"string\",\n  \"description\": \"string\",\n  \"levelScheme\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "subjects_levels_retrieve_2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/:slug/levels"
+          }
+        },
+        {
+          "name": "Get subject details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/card/:subject_id_or_slug"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/card/:subject_id_or_slug"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 0,\n  \"name\": \"string\",\n  \"slug\": \"string\",\n  \"description\": \"string\",\n  \"category\": \"string\",\n  \"icon\": \"string\",\n  \"tags\": [\n    \"string\"\n  ],\n  \"tutorsCount\": 0,\n  \"priceRange\": {\n    \"key\": \"string\"\n  },\n  \"averageRating\": 0,\n  \"levels\": [\n    \"string\"\n  ],\n  \"levelScheme\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List subject categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/categories"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/categories"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"value\": \"string\",\n    \"label\": \"string\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "subjects_exams_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/exams"
+          }
+        },
+        {
+          "name": "Homepage subject cards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/highlights?limit=0"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/highlights?limit=0"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"string\",\n      \"name\": \"string\",\n      \"tutorsCount\": 0,\n      \"tutorSearchParams\": {\n        \"key\": null\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "subjects_levels_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/levels"
+          }
+        },
+        {
+          "name": "subjects_schemes_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/schemes"
+          }
+        },
+        {
+          "name": "Search and filter subjects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subjects/search?category=string&level=string&limit=0&page=0&q=string&ratingMin=0&sort=string"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subjects/search?category=string&level=string&limit=0&page=0&q=string&ratingMin=0&sort=string"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 0,\n      \"name\": \"string\",\n      \"slug\": \"string\",\n      \"description\": \"string\",\n      \"category\": \"string\",\n      \"icon\": \"string\",\n      \"tags\": [\n        null\n      ],\n      \"tutorsCount\": 0,\n      \"priceRange\": {\n        \"key\": null\n      },\n      \"averageRating\": 0,\n      \"levels\": [\n        null\n      ],\n      \"levelScheme\": \"string\"\n    }\n  ],\n  \"stats\": {\n    \"subjectsCount\": 0,\n    \"tutorsCount\": 0,\n    \"subjectsCountLabel\": \"string\",\n    \"tutorsCountLabel\": \"string\"\n  },\n  \"pagination\": {\n    \"page\": 0,\n    \"limit\": 0,\n    \"total\": 0,\n    \"totalPages\": 0,\n    \"hasNext\": false,\n    \"hasPrev\": false\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subscriptions",
+      "item": [
+        {
+          "name": "List my course subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subscriptions"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subscriptions"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000000\",\n    \"courseId\": \"00000000-0000-0000-0000-000000000000\",\n    \"courseName\": \"string\",\n    \"courseType\": \"string\",\n    \"isIndividual\": false,\n    \"tutorName\": \"string\",\n    \"status\": \"pending\",\n    \"startDate\": \"2026-01-11\",\n    \"endDate\": \"2026-01-11\",\n    \"currentPeriodStart\": \"2026-01-11\",\n    \"currentPeriodEnd\": \"2026-01-11\",\n    \"monthlyPriceUzs\": 0,\n    \"monthsRemaining\": 0,\n    \"totalPaid\": 0,\n    \"nextPaymentDate\": \"string\",\n    \"cancelAtPeriodEnd\": false,\n    \"createdAt\": \"2026-01-11T12:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get subscription details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subscriptions/:subscription_id"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subscriptions/:subscription_id"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"isIndividual\": false,\n  \"tutorName\": \"string\",\n  \"status\": \"pending\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"currentPeriodStart\": \"2026-01-11\",\n  \"currentPeriodEnd\": \"2026-01-11\",\n  \"monthlyPriceUzs\": 0,\n  \"monthsRemaining\": 0,\n  \"totalPaid\": 0,\n  \"nextPaymentDate\": \"string\",\n  \"cancelAtPeriodEnd\": false,\n  \"createdAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel subscription",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subscriptions/:subscription_id"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subscriptions/:subscription_id"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"isIndividual\": false,\n  \"tutorName\": \"string\",\n  \"status\": \"pending\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"currentPeriodStart\": \"2026-01-11\",\n  \"currentPeriodEnd\": \"2026-01-11\",\n  \"monthlyPriceUzs\": 0,\n  \"monthsRemaining\": 0,\n  \"totalPaid\": 0,\n  \"nextPaymentDate\": \"string\",\n  \"cancelAtPeriodEnd\": false,\n  \"createdAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Subscribe to a group course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/subscriptions/subscribe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 201",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/subscriptions/subscribe",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseName\": \"string\",\n  \"courseType\": \"string\",\n  \"isIndividual\": false,\n  \"tutorName\": \"string\",\n  \"status\": \"pending\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"currentPeriodStart\": \"2026-01-11\",\n  \"currentPeriodEnd\": \"2026-01-11\",\n  \"monthlyPriceUzs\": 0,\n  \"monthsRemaining\": 0,\n  \"totalPaid\": 0,\n  \"nextPaymentDate\": \"string\",\n  \"cancelAtPeriodEnd\": false,\n  \"createdAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "item": [
+        {
+          "name": "tags_list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tags/?cursor=string"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tags/?cursor=string"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"next\": \"http://api.example.org/accounts/?cursor=cD00ODY%3D\\\"\",\n  \"previous\": \"http://api.example.org/accounts/?cursor=cj0xJnA9NDg3\",\n  \"results\": [\n    {\n      \"id\": 0,\n      \"name\": \"string\",\n      \"slug\": \"string\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "tags_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tags/:id/"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tags/:id/"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 0,\n  \"name\": \"string\",\n  \"slug\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tutor",
+      "item": [
+        {
+          "name": "tutor_dashboard_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutor/dashboard"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutor/dashboard"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"role\": \"string\",\n  \"profileProgress\": {\n    \"ok\": false,\n    \"data\": \"string\",\n    \"error\": \"string\"\n  },\n  \"profileVisibility\": null,\n  \"summaryCards\": null,\n  \"todayLessons\": null,\n  \"bookingRequests\": null,\n  \"thisMonthStats\": null,\n  \"groupCourses\": null,\n  \"todayGroupSessions\": null,\n  \"groupEarnings\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tutors",
+      "item": [
+        {
+          "name": "tutors_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/"
+          }
+        },
+        {
+          "name": "tutors_retrieve_2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/:tutor_id"
+          }
+        },
+        {
+          "name": "Public tutor slots (local TZ)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/:tutor_id/availability"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/:tutor_id/availability"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timeZone\": \"string\",\n  \"generatedAt\": \"2026-01-11T12:00:00Z\",\n  \"slotMinutes\": 0,\n  \"slots\": [\n    {\n      \"start\": \"2026-01-11T12:00:00Z\",\n      \"end\": \"2026-01-11T12:00:00Z\",\n      \"status\": null\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_resources_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/:tutor_id/resources"
+          }
+        },
+        {
+          "name": "tutors_reviews_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/:tutor_id/reviews"
+          }
+        },
+        {
+          "name": "tutors_reviews_summary_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/:tutor_id/reviews/summary"
+          }
+        },
+        {
+          "name": "List my KYC documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/kyc"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/kyc"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Attach a KYC document after upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/kyc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"docId\": \"document\",\n  \"key\": \"string\",\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"sizeBytes\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/kyc",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"docId\": \"document\",\n  \"key\": \"string\",\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"sizeBytes\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Presign upload URL for KYC document (private)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/kyc/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"docId\": \"document\",\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/kyc/presign",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"docId\": \"document\",\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Presign download URL for KYC document (private)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/kyc/presign-download"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/kyc/presign-download"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 0,\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"email\": \"user@example.com\",\n  \"phone\": \"+998900000001\",\n  \"headline\": \"string\",\n  \"avatarUrl\": \"https://example.com\",\n  \"experienceYears\": \"string\",\n  \"bio\": \"string\",\n  \"educationText\": \"string\",\n  \"certificationsText\": \"string\",\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"email\": \"user@example.com\",\n  \"bio\": \"string\",\n  \"experience_years\": \"<1\",\n  \"languages\": [\n    \"string\"\n  ],\n  \"headline\": \"string\",\n  \"education_text\": \"string\",\n  \"certifications_text\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"email\": \"user@example.com\",\n  \"bio\": \"string\",\n  \"experience_years\": \"<1\",\n  \"languages\": [\n    \"string\"\n  ],\n  \"headline\": \"string\",\n  \"education_text\": \"string\",\n  \"certifications_text\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List exceptions in range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions?dateFrom=2026-01-11&dateTo=2026-01-11"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions?dateFrom=2026-01-11&dateTo=2026-01-11"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Upsert special day exception (deprecated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-01-11\",\n  \"isOpen\": false,\n  \"windows\": [\n    {\n      \"key\": \"string\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"date\": \"2026-01-11\",\n  \"isOpen\": false,\n  \"windows\": [\n    {\n      \"key\": \"string\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete exceptions for date",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/exceptions"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Preview own slots (local TZ)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/slots"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/slots"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timeZone\": \"string\",\n  \"generatedAt\": \"2026-01-11T12:00:00Z\",\n  \"slotMinutes\": 0,\n  \"slots\": [\n    {\n      \"start\": \"2026-01-11T12:00:00Z\",\n      \"end\": \"2026-01-11T12:00:00Z\",\n      \"status\": null\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get availability template & settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/template"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/template"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timeZone\": \"string\",\n  \"maxAdvanceDays\": 1,\n  \"defaultLessonDuration\": 0,\n  \"breakBetweenMinutes\": 0,\n  \"days\": {\n    \"key\": {\n      \"active\": false,\n      \"windows\": [\n        null\n      ]\n    }\n  },\n  \"version\": 0,\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update template & settings (optimistic version, idempotent)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/availability/template",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeZone\": \"string\",\n  \"maxAdvanceDays\": 1,\n  \"defaultLessonDuration\": 0,\n  \"breakBetweenMinutes\": 0,\n  \"days\": {\n    \"key\": {\n      \"active\": false,\n      \"windows\": [\n        null\n      ]\n    }\n  },\n  \"version\": 0,\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/availability/template",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"timeZone\": \"string\",\n  \"maxAdvanceDays\": 1,\n  \"defaultLessonDuration\": 0,\n  \"breakBetweenMinutes\": 0,\n  \"days\": {\n    \"key\": {\n      \"active\": false,\n      \"windows\": [\n        null\n      ]\n    }\n  },\n  \"version\": 0,\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_avatar_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/avatar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"string\",\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/avatar",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetId\": \"string\",\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List tutor's courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses?type=string"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/courses?type=string"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000000\",\n    \"title\": \"string\",\n    \"description\": \"string\",\n    \"courseType\": \"individual\",\n    \"isIndividual\": false,\n    \"subjectName\": \"string\",\n    \"subjectSlug\": \"string\",\n    \"tutorName\": \"string\",\n    \"tutorAvatarUrl\": \"https://example.com\",\n    \"levels\": [\n      \"string\"\n    ],\n    \"durationMonths\": 0,\n    \"lessonsPerWeek\": 1,\n    \"lessonDurationMinutes\": 30,\n    \"maxStudents\": 1,\n    \"activeStudents\": 0,\n    \"spotsLeft\": 0,\n    \"monthlyPriceUzs\": 50000,\n    \"totalPrice\": 0,\n    \"isEnrollmentOpen\": false,\n    \"startDate\": \"2026-01-11\",\n    \"status\": \"draft\",\n    \"coverImageUrl\": \"https://example.com\",\n    \"schedules\": [\n      {\n        \"weekday\": null,\n        \"weekdayName\": null,\n        \"start_time\": null\n      }\n    ],\n    \"createdAt\": \"2026-01-11T12:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create a course (individual or group)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseType\": \"individual\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"minStudents\": 1,\n  \"monthlyPriceUzs\": 50000,\n  \"startDate\": \"2026-01-11\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"startTime\": \"string\"\n    }\n  ],\n  \"coverImageKey\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 201",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/courses",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseType\": \"individual\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"minStudents\": 1,\n  \"monthlyPriceUzs\": 50000,\n  \"startDate\": \"2026-01-11\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"startTime\": \"string\"\n    }\n  ],\n  \"coverImageKey\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"courseType\": \"individual\",\n  \"isIndividual\": false,\n  \"subjectName\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"tutorName\": \"string\",\n  \"tutorAvatarUrl\": \"https://example.com\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"activeStudents\": 0,\n  \"spotsLeft\": 0,\n  \"monthlyPriceUzs\": 50000,\n  \"totalPrice\": 0,\n  \"isEnrollmentOpen\": false,\n  \"startDate\": \"2026-01-11\",\n  \"status\": \"draft\",\n  \"coverImageUrl\": \"https://example.com\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"weekdayName\": \"string\",\n      \"start_time\": \"string\"\n    }\n  ],\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"tutorId\": 0,\n  \"tutorHeadline\": \"string\",\n  \"tutorRating\": \"string\",\n  \"upcomingSessions\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update course",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"maxStudents\": 2,\n  \"startDate\": \"2026-01-11\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"coverImageKey\": \"string\",\n  \"status\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"maxStudents\": 2,\n  \"startDate\": \"2026-01-11\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"coverImageKey\": \"string\",\n  \"status\": \"draft\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"courseType\": \"individual\",\n  \"isIndividual\": false,\n  \"subjectName\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"tutorName\": \"string\",\n  \"tutorAvatarUrl\": \"https://example.com\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"activeStudents\": 0,\n  \"spotsLeft\": 0,\n  \"monthlyPriceUzs\": 50000,\n  \"totalPrice\": 0,\n  \"isEnrollmentOpen\": false,\n  \"startDate\": \"2026-01-11\",\n  \"status\": \"draft\",\n  \"coverImageUrl\": \"https://example.com\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"weekdayName\": \"string\",\n      \"start_time\": \"string\"\n    }\n  ],\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"tutorId\": 0,\n  \"tutorHeadline\": \"string\",\n  \"tutorRating\": \"string\",\n  \"upcomingSessions\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Presign GroupCourse cover upload (tutor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id/cover/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publish course and generate sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id/publish"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id/publish"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"courseType\": \"individual\",\n  \"isIndividual\": false,\n  \"subjectName\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"tutorName\": \"string\",\n  \"tutorAvatarUrl\": \"https://example.com\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"activeStudents\": 0,\n  \"spotsLeft\": 0,\n  \"monthlyPriceUzs\": 50000,\n  \"totalPrice\": 0,\n  \"isEnrollmentOpen\": false,\n  \"startDate\": \"2026-01-11\",\n  \"status\": \"draft\",\n  \"coverImageUrl\": \"https://example.com\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"weekdayName\": \"string\",\n      \"start_time\": \"string\"\n    }\n  ],\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"tutorId\": 0,\n  \"tutorHeadline\": \"string\",\n  \"tutorRating\": \"string\",\n  \"upcomingSessions\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Publish course and generate sessions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id/publish"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/courses/:course_id/publish"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"courseType\": \"individual\",\n  \"isIndividual\": false,\n  \"subjectName\": \"string\",\n  \"subjectSlug\": \"string\",\n  \"tutorName\": \"string\",\n  \"tutorAvatarUrl\": \"https://example.com\",\n  \"levels\": [\n    \"string\"\n  ],\n  \"durationMonths\": 0,\n  \"lessonsPerWeek\": 1,\n  \"lessonDurationMinutes\": 30,\n  \"maxStudents\": 1,\n  \"activeStudents\": 0,\n  \"spotsLeft\": 0,\n  \"monthlyPriceUzs\": 50000,\n  \"totalPrice\": 0,\n  \"isEnrollmentOpen\": false,\n  \"startDate\": \"2026-01-11\",\n  \"status\": \"draft\",\n  \"coverImageUrl\": \"https://example.com\",\n  \"schedules\": [\n    {\n      \"weekday\": 0,\n      \"weekdayName\": \"string\",\n      \"start_time\": \"string\"\n    }\n  ],\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentStart\": \"2026-01-11T12:00:00Z\",\n  \"enrollmentEnd\": \"2026-01-11T12:00:00Z\",\n  \"tutorId\": 0,\n  \"tutorHeadline\": \"string\",\n  \"tutorRating\": \"string\",\n  \"upcomingSessions\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Presign tmp GroupCourse cover upload (tutor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/courses/cover/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "tutors_me_profile_screen_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/profile-screen"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/profile-screen"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"profile\": {\n    \"id\": 0,\n    \"firstName\": \"string\",\n    \"lastName\": \"string\",\n    \"email\": \"user@example.com\",\n    \"phone\": \"+998900000001\",\n    \"headline\": \"string\",\n    \"avatarUrl\": \"https://example.com\",\n    \"experienceYears\": \"string\",\n    \"bio\": \"string\",\n    \"educationText\": \"string\",\n    \"certificationsText\": \"string\",\n    \"updatedAt\": \"2026-01-11T12:00:00Z\"\n  },\n  \"videoIntro\": {\n    \"status\": null,\n    \"url\": \"https://example.com\",\n    \"duration_sec\": 0,\n    \"thumb_url\": \"https://example.com\"\n  },\n  \"subjects\": {\n    \"offers\": [\n      {\n        \"key\": null\n      }\n    ],\n    \"courses\": [\n      {\n        \"key\": null\n      }\n    ],\n    \"examTags\": [\n      \"string\"\n    ],\n    \"levelTags\": [\n      \"string\"\n    ]\n  },\n  \"qualDocs\": [\n    {\n      \"id\": 0,\n      \"name\": \"string\",\n      \"type\": \"string\",\n      \"file_url\": \"https://example.com\",\n      \"size\": 0,\n      \"issuer\": \"string\",\n      \"year\": 0\n    }\n  ],\n  \"completeness\": {\n    \"key\": \"string\"\n  },\n  \"publicPreview\": {\n    \"key\": \"string\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get quick settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/quick-settings"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/quick-settings"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enabled\": false,\n  \"autoApproveRegulars\": false,\n  \"minAdvanceHours\": 0,\n  \"bufferBetweenLessons\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update quick settings (idempotent)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/quick-settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false,\n  \"autoApproveRegulars\": false,\n  \"minAdvanceHours\": 0,\n  \"bufferBetweenLessons\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/quick-settings",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": false,\n  \"autoApproveRegulars\": false,\n  \"minAdvanceHours\": 0,\n  \"bufferBetweenLessons\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Patch quick settings (partial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/quick-settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false,\n  \"autoApproveRegulars\": false,\n  \"minAdvanceHours\": 0,\n  \"bufferBetweenLessons\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/quick-settings",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": false,\n  \"autoApproveRegulars\": false,\n  \"minAdvanceHours\": 0,\n  \"bufferBetweenLessons\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Schedule performance analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/schedule-performance"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/schedule-performance"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List tutor's upcoming sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/sessions"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/sessions"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000000\",\n    \"sessionNumber\": 0,\n    \"courseName\": \"string\",\n    \"courseType\": \"string\",\n    \"title\": \"string\",\n    \"startAt\": \"2026-01-11T12:00:00Z\",\n    \"endAt\": \"2026-01-11T12:00:00Z\",\n    \"durationMinutes\": 0,\n    \"status\": \"scheduled\",\n    \"roomUuid\": \"string\",\n    \"description\": \"string\",\n    \"participantsCount\": 0,\n    \"attendedCount\": 0,\n    \"recordingUrl\": \"https://example.com\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Tutor KPI stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/stats"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/stats"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_teaching_tags_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/teaching-tags"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/teaching-tags"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"levels\": [\n    \"string\"\n  ],\n  \"examTags\": [\n    \"string\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_teaching_tags_update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/teaching-tags",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"levels\": [\n    \"string\"\n  ],\n  \"examTags\": [\n    \"string\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/teaching-tags",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"levels\": [\n    \"string\"\n  ],\n  \"examTags\": [\n    \"string\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List time-off (optionally filtered by date range)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/time-off?cursor=string&dateFrom=2026-01-11&dateTo=2026-01-11&limit=1"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/time-off?cursor=string&dateFrom=2026-01-11&dateTo=2026-01-11&limit=1"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create time-off (vacation/break)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/time-off",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"vacation\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/time-off",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"vacation\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"string\",\n  \"type\": \"string\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update time-off item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/time-off/:id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"vacation\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/time-off/:id",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"vacation\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"string\",\n  \"type\": \"string\",\n  \"title\": \"string\",\n  \"reason\": \"string\",\n  \"startDate\": \"2026-01-11\",\n  \"endDate\": \"2026-01-11\",\n  \"createdAt\": \"2026-01-11T12:00:00Z\",\n  \"updatedAt\": \"2026-01-11T12:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete time-off item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/time-off/:id"
+          },
+          "response": [
+            {
+              "name": "Example 204",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/time-off/:id"
+              },
+              "status": "OK",
+              "code": 204,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_video_intro_retrieve",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/video-intro"
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/video-intro"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"empty\",\n  \"url\": \"https://example.com\",\n  \"duration_sec\": 0,\n  \"thumb_url\": \"https://example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_video_intro_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/video-intro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"string\",\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/video-intro",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetId\": \"string\",\n  \"key\": \"string\",\n  \"url\": \"https://example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_me_video_intro_destroy",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/me/video-intro"
+          },
+          "response": [
+            {
+              "name": "Example 204",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/me/video-intro"
+              },
+              "status": "OK",
+              "code": 204,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "tutors_onboarding_profile_basic_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/onboarding/profile-basic",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"email\": \"user@example.com\",\n  \"bio\": \"string\",\n  \"experience_years\": \"<1\",\n  \"languages\": [\n    \"string\"\n  ],\n  \"headline\": \"string\",\n  \"education_text\": \"string\",\n  \"certifications_text\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/onboarding/profile-basic",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"email\": \"user@example.com\",\n  \"bio\": \"string\",\n  \"experience_years\": \"<1\",\n  \"languages\": [\n    \"string\"\n  ],\n  \"headline\": \"string\",\n  \"education_text\": \"string\",\n  \"certifications_text\": \"string\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "tutors_onboarding_qualification_partial_update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/tutors/onboarding/qualification",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"education\": \"string\",\n  \"certTags\": [\n    \"string\"\n  ],\n  \"experience_details\": \"string\",\n  \"recommendations\": \"string\",\n  \"has_online_experience\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/tutors/onboarding/qualification",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"education\": \"string\",\n  \"certTags\": [\n    \"string\"\n  ],\n  \"experience_details\": \"string\",\n  \"recommendations\": \"string\",\n  \"has_online_experience\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uploads",
+      "item": [
+        {
+          "name": "Generate S3 presigned PUT for generic uploads",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/uploads/presign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"string\",\n  \"filename\": \"string\",\n  \"key\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/v1/uploads/presign",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"purpose\": \"string\",\n  \"filename\": \"string\",\n  \"key\": \"string\",\n  \"contentType\": \"string\",\n  \"contentLength\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"key\": \"string\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

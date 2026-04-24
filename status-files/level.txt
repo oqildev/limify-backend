@@ -1,0 +1,161 @@
+“level” — bu fan (subject) ga bog‘liq bo‘lgan klassifikatsiya. Ba’zi fanlarda CEFR (A1–C2) ishlaydi, boshqalarida esa “level yo‘q” yoki mutlaqo boshqa sxema kerak. Shuning uchun global bitta ro‘yxatni hamma fanga majburlash o‘rniga, “fan → level-sxema” bog‘lanishini kiritamiz.
+
+Qanday yechim tavsiya qilaman
+1) Konsepsiya
+
+Har bir Subject uchun “qaysi level-sxema ishlatiladi?” degan sozlama bo‘ladi.
+
+Sxemalar misollari:
+
+CEFR: A1, A2, B1, B2, C1, C2 (tillar: Ingliz, Arab, Koreys va h.k.)
+
+AgeBand: kids, teens, adults (yosh toifalari kerak bo‘ladigan fanlarda)
+
+Generic3: beginner, intermediate, advanced (IT kabi CEFR bilan bog‘liq bo‘lmagan fanlar)
+
+K12: grade_1 … grade_11 (maktab fanlari: Matematika, Fizika uchun ixtiyoriy)
+
+NONE: level qo‘llanmaydi (masalan, “IT – specific topic only” bo‘lsa)
+
+Muhim: Subject darajasida faqat bitta sxema tanlanadi. UI/Filter va Offer formalar shu sxemaga mos ravishda chiqadi.
+
+2) Minimal MVP varianti (tez joriy etish uchun)
+
+Sizda hozir ["A1","A2","B1","B2","C1","C2","kids","teens","adults"] bor. Buni ikkita sxemaga ajratamiz:
+
+CEFR: A1–C2
+
+AgeBand: kids, teens, adults
+
+Qo‘shimcha: NONE va Generic3 (beginner/intermediate/advanced)
+
+Shunda:
+
+Ingliz tili, Arab tili, Koreys tili → CEFR
+
+IT → Generic3 (yoki NONE — agar “level” o‘rniga faqat “sub-topic/stack” tanlatsak)
+
+Matematika, Fizika → K12 yoki Generic3 (sizning dizaynga qarab)
+
+Agar umuman level kerak bo‘lmasa → NONE
+
+3) Ma’lumotlar modeli (Django)
+
+Eng sodda, kengaytiriladigan model:
+
+# subjects/models.py
+from django.db import models
+
+class LevelScheme(models.TextChoices):
+    CEFR = "CEFR", "CEFR (A1–C2)"
+    AGEBAND = "AGEBAND", "Age bands (kids/teens/adults)"
+    GENERIC3 = "GENERIC3", "Beginner/Intermediate/Advanced"
+    K12 = "K12", "School grades (1–11)"
+    NONE = "NONE", "No levels"
+
+class Subject(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(unique=True)
+    level_scheme = models.CharField(
+        max_length=20,
+        choices=LevelScheme.choices,
+        default=LevelScheme.CEFR,  # til fanlari uchun default bo‘lishi mumkin
+    )
+
+class Level(models.Model):
+    scheme = models.CharField(max_length=20, choices=LevelScheme.choices)
+    code = models.CharField(max_length=20)    # masalan: "A1", "kids", "beginner", "grade_1"
+    label = models.CharField(max_length=50)   # UX uchun chiroyli nom
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        unique_together = ("scheme", "code")
+        ordering = ["scheme", "order"]
+
+
+Seed (initial data) orqali quyidagilarni to‘ldiramiz:
+
+CEFR: A1…C2
+
+AGEBAND: kids/teens/adults
+
+GENERIC3: beginner/intermediate/advanced
+
+K12: grade_1 … grade_11
+
+Agar hozircha jadval ochishni xohlamasangiz, Level o‘rniga konfiguratsiyani kodda (dict) saqlab, keyinchalik jadvalga o‘tkazishingiz ham mumkin. Lekin jadval — filter/sort va admin boshqaruvi uchun ancha qulay.
+
+4) API dizayn
+4.1. Mavjud endpointni yaxshilash
+
+GET /subjects/levels?scheme=CEFR → faqat CEFR ro‘yxatini qaytaradi.
+
+GET /subjects/levels → barcha sxemalarni guruhlab qaytaradi (kerak bo‘lsa).
+
+Javob (misol):
+
+{
+  "CEFR": ["A1","A2","B1","B2","C1","C2"],
+  "AGEBAND": ["kids","teens","adults"],
+  "GENERIC3": ["beginner","intermediate","advanced"],
+  "K12": ["grade_1","grade_2","...","grade_11"]
+}
+
+4.2. Subject bo‘yicha levels
+
+GET /subjects → har bir subject uchun level_scheme ni ham jo‘natamiz.
+
+GET /subjects/{id}/levels → shu fanga tegishli sxema bo‘yicha ro‘yxat qaytaradi.
+
+Agar level_scheme == NONE bo‘lsa, [] (bo‘sh) qaytadi va front “level” inputini umuman ko‘rsatmaydi.
+
+4.3. Offer/Create/Edit validatsiya
+
+POST /tutors/me/offers (yoki sizdagi endpoint):
+levels: string[] yuborilsa, backend Subject.level_scheme ga mosligini tekshiradi.
+
+NONE bo‘lsa: levels yuborish taqiqlanadi (validation error).
+
+CEFR bo‘lsa: faqat A1–C2 qabul qilinadi.
+
+GENERIC3 bo‘lsa: faqat beginner/intermediate/advanced.
+
+Shuningdek max_levels_per_offer kabi biznes qoidalarni qo‘shish mumkin (masalan, 1–3 ta level tanlashga ruxsat).
+
+5) UI/UX qoidalari
+
+Subject tanlanganda, level input dinamik bo‘ladi:
+
+NONE → level selector ko‘rinmaydi.
+
+AGEBAND → “kids/teens/adults” multi-select yoki radio.
+
+CEFR → A1…C2 (ko‘pincha bitta yoki bir nechta tanlash).
+
+GENERIC3 → oddiy 3 bosqichli slider/select.
+
+K12 → 1–11 sinf select.
+
+Qidiruv/filtrlashda ham subjektdan kelib chiqib “Level” filterini ko‘rsatamiz. Aks holda (NONE) yashiramiz.
+
+6) Migratsiya strategiyasi
+
+Hozirgi /subjects/levels dagi aralash ro‘yxatni ikki primary sxemaga bo‘ling: CEFR va AGEBAND.
+
+Subject.level_scheme ustunini qo‘shing, til fanlariga CEFR, bolalar toifalangan fanlarga AGEBAND, IT va boshqa “level mos emas” bo‘lsa — GENERIC3 yoki NONE bering.
+
+Keyinchalik ehtiyoj bo‘lsa, IELTS/TOEFL/JLPT/HSK/TOPIK kabi imtihon-sxemalar qo‘shish oson (yangi Level qatorlari + subjectga scheme tayinlash).
+
+7) “Level belgilab bo‘lmaydigan fanlar” uchun aniq javob
+
+NONE sxemasi qo‘llanadi. Backend validatsiya “level yuborma” degan qoida bilan ishlaydi, UI esa “level” maydonini umuman ko‘rsatmaydi.
+
+Agar baribir segmentatsiya kerak bo‘lsa, eng yengil yo‘l — GENERIC3: beginner/intermediate/advanced.
+
+8) Tez-tez beriladigan savollarga javob
+
+“IT faniga CEFR to‘g‘ri keladimi?” Yo‘q, odatda yo‘q. GENERIC3 yoki NONE mantiqli. Agar IT ichida “track”lar (Frontend, Backend, DevOps) bo‘lsa, “level” o‘rniga topic/stack multi-select foydaliroq bo‘ladi.
+
+“Matematika/Fizika uchun nima?” Agar maktab o‘quvchilari auditoriyasi bo‘lsa, K12; kattalar auditoriyasi bo‘lsa, GENERIC3 yoki NONE.
+
+“Bir subjectda bir nechta sxema bo‘lsinmi?” MVPda yo‘q. Dizaynni soddaroq tutamiz: har subjectda bitta sxema. Keyinroq “combined scheme” kerak bo‘lsa, alohida dizayn qilish mumkin.

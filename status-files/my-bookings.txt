@@ -1,0 +1,301 @@
+My Bookings (Student) — funksional spetsifikatsiya
+1) Maqsad va kontekst
+
+Sahifa talabaning darslari va bronlarini boshqarish markazi: kelgusi darslar, jami darslar, shu haftadagi darslar, tasdiqlanishni kutayotganlar statistikasi, yaqin darslar ro‘yxati, tezkor amallar (Join, Message, Reschedule, Cancel, Receipt), hamda Recent Activity lentalari.
+
+Asosiy KPI: darsga o‘z vaqtida qo‘shilish, reschedule/cancel jarayonlarini aniq va xavfsiz bajarish, kvitan­siya yuklab olish, jadvalni eksport qilish.
+
+2) UI tuzilmasi (komponentlar va joylashuv)
+
+Sahifa sarlavhasi: “My Bookings”.
+
+Statistik kartalar (4 ta) — bir qatorda:
+
+Upcoming Lessons: integer (kelajakdagi darslar soni).
+
+Total Lessons: integer (tarixiy + kelajakdagi jami).
+
+This Week: integer (joriy haftada bo‘ladigan).
+
+Pending Confirmation: integer (Tutor tasdiqlashi kutilayotganlar).
+
+Action bar (o‘ngda, sarlavha yonida):
+
+Export Schedule (dropdown yoki tugma): .ics (default), CSV; vaqt oralig‘i: Next 7 days / Next 30 days / Custom.
+
+Book New Lesson (primary): tutor qidirish/subject tanlash sahifasiga olib boradi.
+
+Upcoming Lessons ro‘yxati:
+
+Har bir Lesson Card tarkibi:
+
+Tutor avatar (initials yoki img), Tutor ismi (klik — tutor profiliga).
+
+Subject nomi (masalan: “English Conversation”, “Mathematics”).
+
+Sana + vaqt + davomiylik (masalan: 20.01.2024 | 14:00 (60 min)).
+
+Narx + valyuta (50 000 UZS, 67 500 UZS), thousand-separator va valyuta formati lokalizatsiya bilan.
+
+Status pill (o‘ng yuqori): Confirmed (yashil), Pending (sariq), kerak bo‘lsa Rescheduled, Cancelled, Completed.
+
+Actions (o‘ngda):
+
+Join Lesson (faqat Confirmed va “join window” ichida aktiv).
+
+Message (chatni ochadi yoki mavjud thread’ga yo‘naltiradi).
+
+Kebab menu (⋮): Reschedule, Download Receipt, Cancel Booking.
+
+Download Receipt faqat to‘lov paid/succeeded bo‘lsa ko‘rinadi.
+
+Cancel Booking siyosatga ko‘ra cheklanishi mumkin (deadline).
+
+Recent Activity (feed):
+
+Element turlari: Lesson completed, New lesson booked, Payment processed, Rescheduled, Cancelled, Refunded.
+
+Har bir elementda: icon, title, tag/subject, relative time (“2 hours ago”) va zarur bo‘lsa badge (masalan, “IELTS tayyorgarlik”).
+
+Elementga bosilganda tegishli booking/lesson detail modal yoki sahifasi ochilishi mumkin.
+
+3) Ma’lumot modellari (frontend view-model)
+
+Nomlar Copilot uchun yo‘riqnoma, real kodda moslashtiriladi.
+
+LessonSummary
+id, booking_id, tutor: {id, name, avatar_url}, subject: {id, name}, start_at (ISO, UTC), end_at (ISO, UTC) yoki duration_min, price: {amount_minor, currency}, status ('pending_confirmation'|'confirmed'|'completed'|'cancelled'), can_reschedule (bool), can_cancel (bool), can_download_receipt (bool), can_join (bool), join_url (optional), receipt_url (optional)
+
+BookingsCounters
+{ upcoming_count, total_count, this_week_count, pending_confirmation_count }
+
+ActivityEvent
+id, type ('lesson_completed'|'lesson_booked'|'payment_processed'|'rescheduled'|'cancelled'|'refunded'), title, subtitle, related_ids (lesson_id/booking_id/payment_id), created_at
+
+Pagination (agar kerak bo‘lsa): cursor/next_offset, limit.
+
+4) API kontraktlari (path’lar bazaviy URL ga nisbatan)
+
+Platformada ko‘p joyda /v1 ishlatiladi, lekin siz avvalgi talablarga mos holda versiyasiz path yozing. Auth: Authorization: Bearer {{accessToken}}.
+
+Counters & lists
+
+GET /students/me/bookings/summary → BookingsCounters
+
+GET /students/me/lessons?filter=upcoming&limit=10&offset=0 → LessonSummary[]
+
+GET /students/me/activities?limit=20 → ActivityEvent[]
+
+Actions
+
+POST /bookings/{booking_id}/cancel → {status, refund_hint}
+Business rules ga ko‘ra validatsiya: penalty yoki cutoff.
+
+POST /bookings/{booking_id}/reschedule body: {start_at} yoki {slot_id} → yangilangan LessonSummary
+
+GET /bookings/{booking_id}/receipt → fayl URL (receipt_url) yoki Content-Disposition bilan download.
+
+POST /lessons/{lesson_id}/join → {join_url} (agar backend join URL ni generatsiya qilsa)
+yoki GET /lessons/{lesson_id}/join-url
+
+POST /messages/thread body: {tutor_id, booking_id?} → {thread_id} (agar mavjud bo‘lmasa yaratadi)
+yoki GET /messages/thread?tutor_id=...&booking_id=...
+
+GET /students/me/schedule/export?format=ics&range=next_30_days → .ics fayl
+
+Real-time
+
+WS/Socket kanal: student:<student_id>:bookings — eventlar: booking.updated, lesson.updated, payment.succeeded (UI ni jonli yangilash).
+
+5) Biznes qoidalar (state machine & ruxsatlar)
+
+Statuslar:
+
+pending_confirmation: Tutor tasdiqlamagan; Join yo‘q, Cancel mumkin (penalty yo‘q).
+
+confirmed: Join ruxsat faqat “join window” ichida (masalan, startdan 10 min oldin → dars tugagandan 15 min keyin).
+
+completed: amallar yo‘q (faqat Download Receipt / “Leave Review” redirect).
+
+cancelled: faqat ko‘rish; activity’da yozuv bor.
+
+Reschedule siyosati: dars boshlanishidan, masalan, ≥ 12 soat oldin — bepul; < 12 soat — blok yoki penalty (frontend tooltip’da siyosatni ko‘rsatish).
+
+Cancel siyosati: shartnoma bo‘yicha cutoff va qaytarim qoidalari; UI confirm modalida aniq matn bilan.
+
+Receipt: faqat payment_status in ['paid','succeeded'] bo‘lsa mavjud.
+
+Join: can_join = confirmed && now in [start_at - join_open_minutes, end_at + join_close_minutes].
+
+6) UX oqimlari (modal/dialog/flow)
+6.1 Join Lesson
+
+Join bosilganda: agar join_url yo‘q bo‘lsa API’dan olib keling.
+
+“Open in new tab” (video provayder: Jitsi/Zoom/WebRTC).
+
+Analytics: lesson_join_clicked, lesson_join_opened.
+
+6.2 Message (chat)
+
+Thread bor-yo‘qligini tekshirish; yo‘q bo‘lsa yaratish.
+
+Chat sahifasiga yo‘naltirish (/messages?threadId=...).
+
+Analytics: chat_opened_from_bookings.
+
+6.3 Reschedule
+
+Kebab → Reschedule: modal ochilsin.
+
+Modalda Tutor availability ko‘rsatilsin (slotlar): GET /tutors/{id}/availability?range=....
+
+Slot tanlanadi → POST /bookings/{id}/reschedule.
+
+Muvaffaqiyat: card inline yangilanadi, success toast.
+
+Qoidaga zid bo‘lsa: bloklovchi error + policy matni.
+
+6.4 Cancel Booking
+
+Kebab → Cancel: ikki bosqichli confirm (policy + penalty).
+
+POST /bookings/{id}/cancel.
+
+Success: card cancelled bo‘lib qoladi, activity’ga yoziladi.
+
+6.5 Download Receipt
+
+Fayl stream yoki receipt_url ni yangi tabda ochish.
+
+Agar yo‘q bo‘lsa, “Receipt available after payment is confirmed” tooltip.
+
+6.6 Export Schedule
+
+Dropdown: .ics (default), CSV; range: Next 7/30 days, Custom (date-picker).
+
+GET /students/me/schedule/export?... → faylni yuklab olish.
+
+7) Holatlar va ko‘rinishlar
+
+Loading skeleton: stat kartalar, lesson cardlar, activity feed uchun.
+
+Empty states:
+
+Kelgusi dars yo‘q: “Sizda yaqin dars yo‘q. Book New Lesson” CTA.
+
+Activity bo‘sh: “Hali faoliyat yo‘q”.
+
+Error states: network/server xatolarida sticky alert + retry.
+
+Disabled states:
+
+Join tugmasi “Before start time” yoki “Lesson not confirmed” sababli disable; tooltip sababini tushuntirsin.
+
+Reschedule/Cancel policy bo‘yicha disable → tooltipda cutoff.
+
+8) Formatlash va lokalizatsiya
+
+Vaqt zonasi: foydalanuvchining timezone’i bo‘yicha ko‘rsatish; hover’da UTC/ISO chiqishi mumkin.
+
+Sana/vaqt: DD.MM.YYYY | HH:mm (locale aware).
+
+Davomiylik: (60 min), (90 min).
+
+Valyuta: UZS uchun thousand separator: 67 500 UZS.
+
+I18n: en/uz/ru kalitlari; status pill matnlari ham i18n.
+
+9) Ruxsat va xavfsizlik
+
+Barcha chaqiriqlar JWT bilan; student roli talab qilinadi.
+
+Kiritiladigan ID’lar (lesson_id/booking_id) studentga tegishli ekanini backend tekshiradi.
+
+Idempotent amallar: reschedule/cancel’da Idempotency-Key (agar platformada qo‘llanayotgan bo‘lsa).
+
+10) Performance va kesh
+
+Counters va upcoming ro‘yxatini parallel fetch.
+
+SWR/RTK Query bilan stale-while-revalidate.
+
+WS kelganda (lesson/booking updated) — lokal keshi invalidatsiya qilish.
+
+Ro‘yxatlar uchun limit + pagination (infinite scroll yoki “Show more”).
+
+11) Accessibility
+
+Har bir action tugmasi uchun aria-label: “Join lesson with {tutorName} at {time}”.
+
+Kebab menyu klaviatura bilan ochilib yopilishi mumkin bo‘lsin (Esc, focus trap).
+
+Rangga tayanib qolmaslik: status pill yonida icon/label.
+
+12) Analytics (eventlar)
+
+bookings_counters_viewed
+
+lesson_card_impression (id, position)
+
+lesson_join_clicked / lesson_join_opened
+
+booking_reschedule_opened / booking_rescheduled
+
+booking_cancel_confirmed
+
+receipt_downloaded
+
+schedule_exported
+
+chat_opened_from_bookings
+
+13) Test ssenariylari (QA checklist)
+
+Counters to‘g‘ri hisoblanadi (edge: 0, katta son).
+
+Join:
+
+pending → ko‘rinmas/disable.
+
+confirmed + oldinroq (join window’dan tashqarida) → disable + tooltip.
+
+confirmed + window ichida → ishlaydi va yangi tab ochadi.
+
+Reschedule: cutoffdan oldin/ keyin; slot band holati; race condition (ikki martalik klik).
+
+Cancel: policy matni, penalty ko‘rinishi, activity’da yozuv.
+
+Receipt: paid/unpaid farqi.
+
+Export: ics/CSV fayl ochiladi, vaqti to‘g‘ri.
+
+Activity: yangi event WS bilan real-time qo‘shiladi.
+
+I18n: uch tilni almashtirganda matnlar va formatlar mos.
+
+A11y: klaviatura bilan barcha amallar; screen-reader label’lari.
+
+14) Xavf va edge-cases
+
+Tutor nomi/subject juda uzun → truncation + title tooltip.
+
+Vaqt zonasi o‘zgarishi (foydalanuvchi sozlamani almashtirdi) → UI ni qayta formatlash.
+
+Double-submit (reschedule/cancel) → loading state + Idempotency-Key.
+
+Payment pending holatida receipt so‘rovi → “available after payment confirmation”.
+
+Qisqa natija
+
+Copilot, ushbu spetsifikatsiya asosida:
+
+Statistik kardlar, Upcoming Lessons ro‘yxati, Kebab menyu amallari, Recent Activity feed’ini to‘liq UI/UX bilan qur.
+
+Yuqoridagi API path va modellarga mos tiplar va fetch oqimlarini yoz.
+
+Join window, reschedule/cancel policy, receipt availability kabi biznes qoidalarni qat’iy qo‘llab, barcha loading/empty/error holatlarini ishlab chiq.
+
+WS orqali real-time yangilanishni qo‘sh, i18n, a11y, analytics eventlarini emit qil.
+
+Test ssenariylar bo‘yicha e2e/unit testlar tayyorla.

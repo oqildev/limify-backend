@@ -1,0 +1,202 @@
+Limify — Student ▸ Lesson History (UI → API “map”)
+0) Maqsad
+
+Talabaning yakunlangan darslari bo‘yicha to‘liq tarix, tezkor amal tugmalari (Receipt, Message, Rebook), va pastda oylik “Learning Progress” statistikasi. Barcha vaqtlar serverda UTC, frontenda foydalanuvchi TZ’da render qilinadi; narxlar minor units (UZS tiyin) sifatida keladi va UI’da formatlanadi.
+
+1) Yuqori “Summary Cards” (4 ta)
+
+Completed Lessons — jami yoki filtr bosqichiga qarab.
+
+Total Hours — jami o‘qilgan soatlar (completed).
+
+Avg. Rating Given — talabaning o‘zi bergan reytinglar o‘rtachasi.
+
+Teachers Worked With — kamida 1ta darsi tamom bo‘lgan ustozlar soni.
+
+API
+
+(Yangi) GET /v1/students/me/lessons/summary?from=&to=
+200:
+
+{
+  "totalCompleted": 2,
+  "totalHours": 32.5,
+  "avgRatingGiven": 4.9,
+  "teachersWorkedWith": 5
+}
+
+
+Izoh: bu agregat endpoint Students Dashboard moduliga mos; bizda Students uchun “dashboard/stats” ko‘rinishidagi agregatlar talab qilinadi.
+
+2) Filter & Export paneli (o‘ng yuqori)
+
+Filter: date range (from, to), subject, tutor, hasReview, minRatingGiven, duration (min), price range.
+
+Export History: CSV yoki PDF (filtrlar qo‘llanadi).
+
+API
+
+Ro‘yxat API’ga query paramlar (quyida 3-bo‘lim).
+
+(Yangi) GET /v1/students/me/lessons/export?format=csv|pdf&... (filtrlar bilan bir xil).
+PDF/CSV generatsiya fon task; tayyor bo‘lsa link qaytarish.
+
+Receipt tugmasi har bir kartada alohida (quyida 3-bo‘lim). Kvitansiya/PDF — MVP talablarida bor.
+
+3) “Completed Lessons” ro‘yxati
+
+Har kartada: Tutor avatar & ism, Subject, sana & vaqt (TZ konversiya), duration (45/60 min), narx (UZS), status=Completed badge, Your Review (yulduzlar + matn), Lesson Materials (tag pill’lar), Receipt (download), Message (chatga ochadi).
+
+API
+
+Ro‘yxat: GET /v1/students/me/lessons?status=completed&cursor=&limit=20&from=&to=&subject=&tutorId=&hasReview=&minRatingGiven=&sort=-date
+200 (item):
+
+{
+  "id": "lesson_123",               // ichida bookingId
+  "bookingId": "b4d-...",
+  "tutor": { "id":"...", "name":"Aziza Karimova", "avatarUrl":"..." },
+  "subject": { "slug":"ielts", "name":"IELTS Preparation" },
+  "startAtUTC": "2025-01-18T09:00:00Z",
+  "endAtUTC":   "2025-01-18T10:00:00Z",
+  "durationMin": 60,
+  "priceMinor": 5000000,
+  "currency": "UZS",
+  "status": "completed",
+  "review": { "rating": 5, "comment": "Excellent lesson!" },
+  "materials": ["Grammar exercises","Speaking topics"],
+  "invoiceId": "inv_abc"
+}
+
+
+Eslatma: student dars tarixi uchun lessons resursi ishlatiladi; detallar/recording/materiallar GET /v1/lessons/{id} da.
+
+Lesson detail (modal yoki route): GET /v1/lessons/{id} → material/recording linklari (agar bor).
+
+Receipt: GET /v1/invoices/{invoiceId} yoki GET /v1/invoices?lessonId=... → PDF URL. (MVP’da kvitansiya PDF qo‘llanadi.)
+
+Message: agar chat yo‘q bo‘lsa yaratib, bor bo‘lsa ochadi:
+
+POST /v1/conversations { tutorId } → conversationId
+
+GET /v1/conversations/:id/messages (cursor)
+Realtime chat/WS alohida moduldadir.
+
+Qoida va formatlar
+
+Vaqt — hamma server va DB UTC, front TZ’da ko‘rsatish.
+
+Narx — minor units integer (UZS), UI’da formatlash.
+
+Review — faqat completed bo‘lsa, va 72 soat window’da yoziladi (agarda review yozish faol bo‘lsa, prompt ko‘rsatish).
+
+4) “Learning Progress” (pastgi blok)
+4.1 Subject Progress (progress bars)
+
+Har bir subject bo‘yicha “progressPercent” (masalan, English 75%, IELTS 60%, Business 45%).
+
+Hisoblash: completedHoursForSubject / subjectGoalHours * 100 (ceil to 100).
+subjectGoalHours — Student profilidagi maqsadlar bo‘limidan yoki default (platform config).
+
+4.2 Monthly Stats (o‘ng ustun)
+
+Hours This Month, Lessons Completed (oy), Average Rating (oy), Goal Progress (oy).
+
+API
+
+(Yangi) GET /v1/students/me/lessons/summary?period=month
+200:
+
+{
+  "monthly": {
+    "hours": 12.5,
+    "lessons": 8,
+    "avgRating": 4.9,
+    "goalProgressPercent": 75
+  },
+  "subjectProgress": [
+    { "subject":"english", "percent":75 },
+    { "subject":"ielts", "percent":60 },
+    { "subject":"business-english", "percent":45 }
+  ]
+}
+
+
+Bu agregat Students Dashboard’da talab etiladigan statistik qo‘shimcha; backendda selector+aggregate bilan yoziladi.
+
+5) Kartadagi amal tugmalari
+
+Receipt → GET /v1/invoices/{id}: PDF download.
+
+Message → chat thread ochish (/v1/conversations), keyin WS kanaliga ulanish.
+
+(Ixtiyoriy) Rebook → POST /v1/lessons/{id}/rebook → oldingi tutor bilan yangi booking yaratadi. (Students dashboard oqimida bor.)
+
+6) Query paramlar (ro‘yxat)
+
+status=completed | canceled (default=completed)
+from=YYYY-MM-DD to=YYYY-MM-DD
+subject=slug tutorId=uuid
+hasReview=true|false minRatingGiven=1..5
+durationMin=30|45|60|90 priceMinMinor priceMaxMinor
+sort=-date | date | price | duration | rating
+cursor limit (≤50)
+Pagination — cursor-based.
+
+7) Holatlar (UX)
+
+Empty state: “Siz hali dars tamomlamagansiz” + “Find Teachers” CTA.
+
+Loading skeletlar (katakcha + progress bars).
+
+Error: RFC7807 dan title/detail ni ko‘rsatish; retry.
+
+8) Xavfsizlik & Ruxsat
+
+Header: Authorization: Bearer <accessToken> (JWT).
+
+Student faqat o‘z darslarini ko‘ra oladi (owner check).
+
+Rate limit va audit log (download/export/amallar) yoziladi.
+
+9) Test checklist (Copilot yozib bersin)
+
+Ro‘yxat: status=completed default, cursor bilan pagination.
+
+TZ konversiya (UTC→client TZ) to‘g‘ri.
+
+Narx minor→human format.
+
+Receipt link valid (200, content-type=pdf).
+
+Message: conversation create/open → 200; WS ulanish.
+
+Summary/Monthly: agregat qiymatlar to‘g‘ri (mocks bilan).
+
+Empty/Error UI holatlari.
+
+Perf: p95 < 400ms (list), < 300ms (summary).
+
+10) Backendga eslatmalar (Copilot uchun)
+
+lessons resursi ichida bookingIdni saqlaymiz; invoice lookup shu orqali.
+
+Review yozish oynasi dars tugagandan 72 soat ichida ochiq; bitta bookingga bitta review.
+
+Chat moduli: REST + WS (Socket.io) — conversationId asosida.
+
+OpenAPI/Swagger’ga qo‘shish: /v1/docs orqali tekshiramiz.
+
+Qisqa mapping jadval (UI → API)
+
+List: /v1/students/me/lessons?... (completed only)
+
+Detail: /v1/lessons/{id} (materials/recording)
+
+Receipt: /v1/invoices/{id} yoki ?lessonId=
+
+Message: /v1/conversations + /v1/conversations/:id/messages (WS ham)
+
+Rebook (ixtiyoriy): /v1/lessons/{id}/rebook
+
+Summary (yangi): /v1/students/me/lessons/summary?period=all|month (front kartalar va “Learning Progress” uchun agregat)

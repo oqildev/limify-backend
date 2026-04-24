@@ -1,0 +1,188 @@
+{
+	"info": {
+		"name": "Limify — Notifications",
+		"description": "Notifications API collection (Django) for Student/Tutor dashboards.\n\nEndpoints:\n- GET /v1/me/notifications\n- GET /v1/me/notifications/unread-count\n- POST /v1/me/notifications/read\n- POST /v1/me/notifications/read-all\n\nVariables (Collection or Environment):\n- baseUrl (e.g. http://localhost:8001)\n- accessToken (Bearer JWT)\n- loginPhone, loginPassword, deviceId (Auth helper)\n- notificationId (UUID from list)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8001" },
+		{ "key": "accessToken", "value": "" },
+		{ "key": "loginPhone", "value": "+998900000010" },
+		{ "key": "loginPassword", "value": "coder777999" },
+		{ "key": "deviceId", "value": "postman-notification-device-1" },
+		{ "key": "notificationId", "value": "00000000-0000-0000-0000-000000000000" }
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const token = pm.collectionVariables.get('accessToken');",
+					"if (token) {",
+					"  pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${token}` });",
+					"} else {",
+					"  pm.request.headers.remove('Authorization');",
+					"}",
+					"pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login → auto set accessToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', data.accessToken);",
+									"}",
+									"pm.test('accessToken is set', function () {",
+									"  pm.expect(pm.collectionVariables.get('accessToken')).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{loginPhone}}\",\n  \"password\": \"{{loginPassword}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "List notifications",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has items array', function () {",
+									"  pm.expect(data).to.have.property('items');",
+									"  pm.expect(data.items).to.be.an('array');",
+									"});",
+									"pm.test('has unread count', function () {",
+									"  pm.expect(data).to.have.property('unread');",
+									"});",
+									"if (data.items && data.items.length > 0) {",
+									"  pm.collectionVariables.set('notificationId', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/me/notifications?limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "me", "notifications"],
+							"query": [
+								{ "key": "limit", "value": "20" },
+								{ "key": "cursor", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "Unread count",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has unread', function () {",
+									"  pm.expect(data).to.have.property('unread');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/v1/me/notifications/unread-count"
+					}
+				},
+				{
+					"name": "Mark selected as read",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('success=true', function () {",
+									"  pm.expect(data).to.have.property('success', true);",
+									"});",
+									"pm.test('has unread', function () {",
+									"  pm.expect(data).to.have.property('unread');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ids\": [\n    \"{{notificationId}}\"\n  ]\n}"
+						},
+						"url": "{{baseUrl}}/v1/me/notifications/read"
+					}
+				},
+				{
+					"name": "Mark all as read",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('success=true', function () {",
+									"  pm.expect(data).to.have.property('success', true);",
+									"});",
+									"pm.test('unread becomes 0', function () {",
+									"  pm.expect(data).to.have.property('unread', 0);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/v1/me/notifications/read-all"
+					}
+				}
+			]
+		}
+	]
+}

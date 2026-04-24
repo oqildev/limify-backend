@@ -1,0 +1,67 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ''
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
+  IMAGE_TAG: ${DOCKER_TAG:-$CI_COMMIT_SHORT_SHA}
+  DO_DEPLOY: 'false'
+  DEPLOY_HOST: '16.171.183.70'
+  DEPLOY_USER: 'ubuntu'
+
+build_and_push:
+  stage: build
+  image: docker:26
+  services:
+    - docker:26-dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: '' # din-d oldida kerak
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:latest"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  needs: ['build_and_push']
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $DO_DEPLOY == "true"'
+  before_script:
+    - apk add --no-cache openssh-client rsync curl
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - rsync -avz --delete docker-compose.prod.yml .env.prod "$DEPLOY_USER@$DEPLOY_HOST":~/limify-backend/
+    - |
+      ssh "$DEPLOY_USER@$DEPLOY_HOST" bash -euxo pipefail -s <<EOF
+      df -h
+      docker system df || true
+
+      # cleanup before pull
+      docker container prune -f || true
+      docker image prune -a -f || true
+      docker builder prune -a -f || true
+      docker volume prune -f || true
+      sudo journalctl --vacuum-size=200M --vacuum-time=7d || true
+
+      echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      IMAGE_TAG="$CI_COMMIT_SHORT_SHA"
+      docker pull "$CI_REGISTRY_IMAGE:\$IMAGE_TAG"
+
+      cd ~/limify-backend
+      export IMAGE_TAG="\$IMAGE_TAG"
+      docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+      docker image prune -f || true
+      df -h
+      EOF
+

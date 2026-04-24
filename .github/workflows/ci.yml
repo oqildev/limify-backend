@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testdb
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/testdb
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: test-secret
+      DEBUG: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y build-essential libpq-dev
+      - name: Install Python deps (prod + dev)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type check (mypy)
+        run: mypy --ignore-missing-imports .
+      - name: Run migrations
+        run: python manage.py migrate --noinput
+      - name: Run tests
+        run: pytest
+      - name: Generate OpenAPI schema
+        run: python manage.py spectacular --file openapi.generated.yaml
+      - name: Check schema drift
+        run: |
+          if [ -f openapi.yaml ]; then
+            diff -u openapi.yaml openapi.generated.yaml || (echo 'Schema drift detected. Run: python manage.py spectacular --file openapi.yaml and commit.' && exit 1)
+          else
+            echo 'No baseline openapi.yaml found; failing to enforce drift.' && exit 1
+          fi
+      - name: Upload generated schema artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi.generated.yaml
+          path: openapi.generated.yaml

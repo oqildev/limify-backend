@@ -1,0 +1,598 @@
+{
+	"info": {
+		"name": "Student Dashboard — Reviews & Ratings",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8001",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "lang",
+			"value": "en",
+			"type": "string"
+		},
+		{
+			"key": "lessonId",
+			"value": "",
+			"type": "string",
+			"description": "CourseSession.id (aka courseSessionId). Used by POST /v1/reviews/ as lessonId."
+		},
+		{
+			"key": "reviewId",
+			"value": "",
+			"type": "string",
+			"description": "Review public id (UUID). Used by PATCH /v1/reviews/:reviewId/ (student edit)."
+		}
+	],
+	"item": [
+		{
+			"name": "Student — Reviews",
+			"item": [
+				{
+					"name": "Dashboard — Summary (GET /v1/students/me/reviews/summary)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/summary",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "summary"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Summary shape', function () {",
+									"  pm.expect(body).to.have.property('reviewsWritten');",
+									"  pm.expect(body).to.have.property('reviewsWrittenThisMonth');",
+									"  pm.expect(body).to.have.property('averageRatingGiven');",
+									"  pm.expect(body).to.have.property('pendingReviews');",
+									"  pm.expect(body).to.have.property('helpfulVotesReceived');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dashboard — Rating Distribution (GET /v1/students/me/reviews/rating-distribution)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/rating-distribution",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "rating-distribution"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Has items array', function () {",
+									"  pm.expect(body).to.have.property('items');",
+									"  pm.expect(body.items).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dashboard — Achievements (GET /v1/students/me/reviews/achievements)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/achievements",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "achievements"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Achievements shape', function () {",
+									"  pm.expect(body).to.have.property('topReviewer');",
+									"  pm.expect(body).to.have.property('reviewStreak');",
+									"  pm.expect(body).to.have.property('helpfulReviewer');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dashboard — Recent Activity (GET /v1/students/me/reviews/recent?limit=3)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/recent?limit=3",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "recent"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "3"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Has items array', function () {",
+									"  pm.expect(body).to.have.property('items');",
+									"  pm.expect(body.items).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Submitted Reviews",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/?page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", ""],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "page_size",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Has count/results', function () {",
+									"  pm.expect(body).to.have.property('count');",
+									"  pm.expect(body).to.have.property('results');",
+									"  pm.expect(body.results).to.be.an('array');",
+									"});",
+									"",
+									"if (body.results && body.results.length) {",
+									"  const r = body.results[0];",
+									"  if (r.id) { pm.collectionVariables.set('reviewId', r.id); }",
+									"  pm.test('Review item shape', function () {",
+									"    pm.expect(r).to.have.property('id');",
+									"    pm.expect(r).to.have.property('tutorId');",
+									"    pm.expect(r).to.have.property('tutorName');",
+									"    pm.expect(r).to.have.property('tutorAvatar');",
+									"    pm.expect(r).to.have.property('subject');",
+									"    pm.expect(r).to.have.property('rating');",
+									"    pm.expect(r).to.have.property('helpfulCount');",
+									"    pm.expect(r).to.have.property('comment');",
+									"    pm.expect(r).to.have.property('reviewedAt');",
+									"    pm.expect(r).to.have.property('lessonDate');",
+									"    pm.expect(r).to.have.property('duration');",
+									"    pm.expect(r).to.have.property('reply');",
+									"  });",
+									"}",
+									""
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Submitted Reviews (with filters)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/?page=1&page_size=20&q=english&rating=5&ordering=-created_at",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", ""],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "page_size", "value": "20" },
+								{ "key": "q", "value": "english" },
+								{ "key": "rating", "value": "5" },
+								{ "key": "ordering", "value": "-created_at" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Pending Reviews (pendingOnly=true)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/?pendingOnly=true&page=1&page_size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", ""],
+							"query": [
+								{
+									"key": "pendingOnly",
+									"value": "true"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "page_size",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"pm.test('Has count/results', function () {",
+									"  pm.expect(body).to.have.property('count');",
+									"  pm.expect(body).to.have.property('results');",
+									"  pm.expect(body.results).to.be.an('array');",
+									"});",
+									"",
+									"if (body.results && body.results.length) {",
+									"  const first = body.results[0];",
+									"  if (first.lessonId) {",
+									"    pm.collectionVariables.set('lessonId', first.lessonId);",
+									"  }",
+									"  pm.test('Pending item shape', function () {",
+									"    pm.expect(first).to.have.property('lessonId');",
+									"    pm.expect(first).to.have.property('tutorId');",
+									"    pm.expect(first).to.have.property('tutorName');",
+									"    pm.expect(first).to.have.property('tutorAvatar');",
+									"    pm.expect(first).to.have.property('subject');",
+									"    pm.expect(first).to.have.property('lessonDate');",
+									"    pm.expect(first).to.have.property('duration');",
+									"    pm.expect(first).to.have.property('dueAt');",
+									"  });",
+									"}",
+									""
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dashboard — Pending Reviews (GET /v1/students/me/reviews/pending)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/pending",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "pending"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"const body = pm.response.json();",
+									"pm.test('Has items array', function () {",
+									"  pm.expect(body).to.have.property('items');",
+									"  pm.expect(body.items).to.be.an('array');",
+									"});",
+									"if (body.items && body.items.length && body.items[0].lessonId) {",
+									"  pm.collectionVariables.set('lessonId', body.items[0].lessonId);",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dashboard — Pending Review Teachers (GET /v1/students/me/reviews/pending-teachers)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/pending-teachers",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "pending-teachers"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"const body = pm.response.json();",
+									"pm.test('Has items array', function () {",
+									"  pm.expect(body).to.have.property('items');",
+									"  pm.expect(body.items).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Submit Review (POST /v1/reviews/)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept-Language",
+								"value": "{{lang}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"lessonId\": \"{{lessonId}}\",\n  \"rating\": 5,\n  \"teachingQuality\": 5,\n  \"communicationSkills\": 5,\n  \"punctuality\": 5,\n  \"lessonPreparation\": 5,\n  \"submitAnonymously\": false,\n  \"wouldRecommend\": true,\n  \"comment\": \"Great lesson!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/reviews/",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "reviews", ""]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200/409/422/403/404 depending on lesson state', function () {",
+									"  pm.expect([200, 403, 404, 409, 422]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"  const body = pm.response.json();",
+									"  pm.test('ok: true', function () {",
+									"    pm.expect(body).to.have.property('ok', true);",
+									"  });",
+									"}",
+									"",
+									"if (pm.response.code !== 200) {",
+									"  // Errors are RFC7807 (application/problem+json) in this backend.",
+									"  const body = pm.response.json();",
+									"  pm.test('Problem+json shape', function () {",
+									"    pm.expect(body).to.have.property('type');",
+									"    pm.expect(body).to.have.property('title');",
+									"    pm.expect(body).to.have.property('status');",
+									"    pm.expect(body).to.have.property('detail');",
+									"    pm.expect(body).to.have.property('code');",
+									"  });",
+									"}",
+									""
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Update Review (PATCH /v1/reviews/:reviewId/)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Accept-Language", "value": "{{lang}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 4,\n  \"comment\": \"Updated comment\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/reviews/{{reviewId}}/",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "reviews", "{{reviewId}}", ""]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200/403/404 depending on ownership/reply', function () {",
+									"  pm.expect([200, 403, 404]).to.include(pm.response.code);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Export Reviews CSV (GET /v1/students/me/reviews/export)",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "text/csv" }],
+						"url": {
+							"raw": "{{baseUrl}}/v1/students/me/reviews/export",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "students", "me", "reviews", "export"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Content-Type is csv', function () {",
+									"  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('text/csv');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

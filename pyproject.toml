@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+# <-- MUHIM: glob uslubida toza exclude ro‘yxati
+exclude = [
+  ".venv",
+  "venv",
+  "build",
+  "dist",
+  "migrations",
+  ".git",
+  ".tox",
+  "__pycache__",
+]
+
+[tool.ruff.lint]
+ignore = ["I001"]  # isort bilan to‘qnashmasin
+
+# Testlarda fixture/vaqtinchalik redeflar ko‘pincha F811 beradi — shu yerda o‘chirib qo‘yamiz
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["F401", "F403", "F405", "F811"]

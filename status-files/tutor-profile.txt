@@ -1,0 +1,397 @@
+1) Asosiy ma’lumotlar + Bio, 2) Video tanishuv + Fanlar & narxlar, 3) Kvalifikatsiyalar & hujjatlar.
+RBAC: faqat role=tutor va shu akkaunt egasi o‘z profilini ko‘ra/tahrir qila oladi.
+
+0) Umumiy talablar
+
+Auth: JWT (access/refresh), X-Device-Id majburiy.
+
+Format: JSON, UTC timestamplar; server valyutasi UZS (integer tiyinlarsiz).
+
+Media: pre-signed upload (S3/GCS), assetId bilan bog‘lash.
+
+Audit: har o‘zgarish audit_logga yozilsin (who, what, before/after, ip).
+
+Search index: profilga ta’sir qiladigan o‘zgarishlarda ProfileUpdated event (queue) jo‘natilsin.
+
+Validation & Moderation: profan filtr, link/telefonni “bio”da cheklash (phishingga qarshi), uzunlik limitlari.
+
+Optimistic UI: barcha PATCH lar idempotent, konfliktda 409 qaytarish uchun If-Match: <version> (yoki updated_at tekshiruvi).
+
+1) Aggregation: sahifa uchun bitta “hydrate” endpoint
+
+GET /v1/tutors/me/profile-screen
+Front bir chaqiriqda hamma paneli to‘lsin.
+
+Response (yadro bloklar):
+
+{
+  "profile": { "id": "...", "firstName": "...", "lastName": "...", "email": "...", "phone": "...", "headline": "...", "avatarUrl": "...", "experienceYears": "<1|1-3|3-5|5+>", "bio": "...", "educationText": "...", "certificationsText": "..." },
+  "videoIntro": { "status": "empty|processing|ready|failed", "url": null, "durationSec": null },
+  "subjects": {
+    "offers": [
+      { "id": "...", "subjectSlug": "general_english", "subjectName": "General English", "title": "General English", "levels": ["A1","A2","B1","B2","C1","C2"], "pricePerHour": 50000, "is_active": true }
+    ],
+    "examTags": ["IELTS","TOEFL","Cambridge", "Business English"],
+    "levelTags": ["Beginner","Elementary","Intermediate","Upper-Intermediate","Advanced"],
+    "subjectsCatalog": [ {"slug":"english","name":"English"}, {"slug":"math","name":"Mathematics"} ]
+  },
+  "qualDocs": [ { "id":"...", "name":"TESOL.pdf", "type":"certificate", "fileUrl":"...", "size": 234567 } ],
+  "completeness": { "percent": 85, "breakdown": { "basic": 30, "bio": 15, "video": 10, "subjects": 20, "pricing": 15, "docs": 10 } },
+  "publicPreview": { "isPublishable": true, "blockingReasons": [] }
+}
+
+
+Qoida: publicPreview.isPublishable == true bo‘lishi uchun minimal talablar:
+
+ism/familiya, avatar, headline, bio (≥200 belgi), kamida 1 ta subject + price, va KYC OK (agar talab qilinsa).
+
+2) Asosiy ma’lumotlar (UI 1-rasm)
+2.1. CRUD endpointlari
+
+GET /v1/tutors/me – asosiy profil (forma uchun).
+
+PATCH /v1/tutors/me – quyidagi maydonlar:
+
+firstName (1–50), lastName (1–50)
+
+headline (1–120) – “Kasbiy unvon”
+
+email (RFC, unique; agar platforma faqat telefon bilan kelsa — optional)
+
+phone – o‘zgartirish alohida flow, pastda
+
+experienceYears: enum <1, 1-3, 3-5, 5+>
+
+educationText (0–2000), certificationsText (0–2000)
+
+bio (200–2000) – “Kasbiy tarjimai hol va tajriba”
+
+POST /v1/tutors/me/avatar → body: { "assetId": "..." } (pre-signed uploaddan keyin); server imageni tekshiradi (max 5MB, 1:1 crop opsional).
+
+Telefon raqamini o‘zgartirish (OTP)
+
+POST /v1/me/phone/change/start { "newPhone": "+998..." } → SMS OTP yuboriladi, { "txId": "..." }.
+
+POST /v1/me/phone/change/verify { "txId":"...", "otp":"123456" } → muvaffaqiyatli bo‘lsa user.phone yangilanadi, barcha refreshTokens rotate qilinadi.
+
+Validatsiya qoida
+
+headline majburiy.
+
+bio kamida 200 belgi; linklar va kontaktlar taqiqlanishi mumkin.
+
+email unique; emailni o‘zgartirishda tasdiq email yuborish ixtiyoriy.
+
+Flow
+
+UI forma ochiladi → GET /tutors/me.
+
+Tutor maydonlarni tahrirlaydi → PATCH /tutors/me (partial).
+
+Avatarni almashtirsa → POST /tutors/me/avatar (old asset detach qilinadi).
+
+Telefon o‘zgarishi kerak bo‘lsa → change/start → change/verify.
+
+Har muvaffaqiyatli o‘zgarishda ProfileUpdated event; completeness qayta hisoblanadi.
+
+3) Video tanishuv (UI 2-rasm, yuqori blok)
+3.1. Upload & Transcode
+
+POST /v1/assets/uploads → { "type":"video", "ext":"mp4|mov", "maxBytes": 50_000_000 } → { "uploadUrl", "assetId" }.
+
+POST /v1/tutors/me/video-intro { "assetId": "..." } → status: processing.
+
+Background job: transcode (HLS/MP4), thumb generate, max 3 daqiqa tekshiruvi, no-audio/video corrupt check.
+
+GET /v1/tutors/me/video-intro → { "status":"ready|processing|failed|empty", "url": "..." }.
+
+DELETE /v1/tutors/me/video-intro – videoni olib tashlash.
+
+Qoida
+
+Ruxsat etilgan: mp4, mov; ≤50MB; tavsiya 2–3 daqiqa.
+
+failed bo‘lsa – sabab errorCode qaytarilsin (oversize, duration_exceeded, codec_unsupported…).
+
+Video tayyor bo‘lmaguncha public profilga qo‘shilmaydi.
+
+Flow
+
+UI “Yuklash” → assets/uploads → browser PUT uploadUrl.
+
+Yakunida POST /video-intro {assetId}.
+
+Polling yoki WS orqali processing → ready.
+
+ready bo‘lganda preview oynasi ko‘rsatiladi.
+
+4) Fanlar va narxlar (UI 2-rasm, o‘rta & past bloklar)
+4.1. Taksonomiya (o‘zgarmas ma’lumot)
+
+GET /v1/subjects – fanlar ro‘yxati (id, nomi, iconKey).
+
+GET /v1/subjects/levels – ["A1","A2","B1","B2","C1","C2"] yoki Beginner...Advanced.
+
+GET /v1/subjects/exams – imtihon taglari: ["IELTS","TOEFL","Cambridge","Business English Certificate", ...].
+
+4.2. Tutorning takliflari (card’lar)
+
+GET /v1/tutors/me/subjects → offers[]. Har bir offer:
+
+{ "id":"...", "subjectSlug":"ielts", "subjectName":"IELTS Preparation", "title":"IELTS Preparation", "levels":["B1","B2","C1"], "pricePerHour":65000, "is_active": true }
+
+
+POST /v1/tutors/me/subjects – batch upsert:
+
+{ "offers": [ { "id": null, "subjectSlug":"general_english", "title":"General English", "levels":["A1","A2","B1"], "pricePerHour":50000, "is_active": true } ] }
+
+
+→ server create/update/delete diff qiladi (yoki alohida POST/PUT/DELETElar ham bo‘lishi mumkin).
+
+DELETE /v1/tutors/me/subjects/{id} – bitta kartani o‘chirish.
+
+PUT /v1/tutors/me/subjects/{id}/price { "pricePerHour": 70000 }.
+
+4.3. Ommaviy profil oldindan ko‘rish
+
+GET /v1/tutors/me/public-preview → public kartalardagi ko‘rinish (narx, taglar, “Online” badgi).
+
+isPublishable=false bo‘lsa sabablar (no_price, no_subject, bio_too_short, kyc_required).
+
+Validatsiya qoidalari
+
+pricePerHour: 10_000 – 1_000_000 UZS.
+
+levels: bo‘sh bo‘lmasin; subjectId ga mos ruxsat etilgan darajalar.
+
+subjectSlug: katalogdan (Select). Free-text subject taqiqlanadi.
+
+offers soni limit: 1–10.
+
+Flow
+
+UI GET /subjects, /subjects/levels, /tutors/me/subjects.
+
+Tutor kartalarni qo‘shadi/yangilaydi → batch POST yoki PUT/DELETE.
+
+Narx o‘zgarishi — auditga yoziladi; active bookinglarga ta’sir qilmaydi (faqat yangi bronlarga).
+
+5) O‘qitish darajalari & imtihon tayyorgarlik taglari (UI 2-rasm, pastdagi taglar)
+
+GET /v1/tutors/me/teaching-tags → { "levels":[...], "examTags":[...] }
+
+PUT /v1/tutors/me/teaching-tags → { "levels":[...], "examTags":[...] }
+
+levels – umumiy tutor profili bo‘yicha ko‘rsatkich (card darajalari bilan mos kelishi shart emas, lekin indekslashda ishlatiladi).
+
+examTags – qidiruvda ko‘rinishi uchun (IELTS, TOEFL...).
+
+Limit: levels ≤ 6, examTags ≤ 8.
+
+6) Kvalifikatsiyalar & hujjatlar (UI 3-rasm)
+6.1. Hujjatlar upload
+
+POST /v1/assets/uploads { "type":"document", "ext":"pdf|jpg|png", "maxBytes": 10_000_000 } → {uploadUrl, assetId}.
+
+POST /v1/tutors/me/qualifications { "assetId":"...", "name":"TESOL Certificate" } → docId.
+
+GET /v1/tutors/me/qualifications → [ { "id":"...", "name":"...", "fileUrl":"...", "type":"certificate" } ]
+
+DELETE /v1/tutors/me/qualifications/{id}
+
+Qoida
+
+Har fayl ≤10MB; ruxsat: PDF, JPG, PNG.
+
+Bu o‘qituvchilik malakalari; KYC alohida modul (pasport/selfie)da.
+
+7) Profil to‘liqligi (progress bar)
+
+GET /v1/tutors/me/completeness → { percent, breakdown }
+Hisoblash qoidasi (misol):
+
+Bo‘lim	Vazn	Shart
+Basic (ism, familiya, avatar, headline)	30%	barchasi to‘liq
+Bio (≥200 belgi)	15%	text + toza content
+Video	10%	status=ready
+Subjects	20%	≥1 offer
+Pricing	15%	har offerda narx bor
+Docs	10%	≥1 hujjat yuklangan
+
+Event-driven: profil qismida o‘zgarish bo‘lsa, CompletenessService.recalc(tutorId).
+
+8) Xavfsizlik, tezkorlik, edge-case’lar
+
+Rate-limit: PATCH /tutors/me 30/min; assets/uploads 10/soat.
+
+Sanitization: bio/educationText/certificationsText – HTML taqiqlanadi, safe markdown yoki plain text.
+
+Phone change: tasdiqlanmaguncha eski telefon ishlashda davom etadi.
+
+Video processing: 20 daqiqada processing qolib ketsa → failed: timeout.
+
+Delete offer: agar aktiv pending booking bo‘lsa – rad etilsin (409), yoki “archive” rejimiga o‘tkazilsin.
+
+Public publish: isPublishable=true bo‘lsa search indeksga “active” sifatida kiritiladi.
+
+9) Minimal model (tushuncha uchun, kod talab emas)
+
+User(id, phone, email, role, ...)
+
+TutorProfile(user_id, first_name, last_name, headline, bio, avatar_asset_id, experience_years, education_text, certifications_text, completeness, updated_at, version)
+
+TutorSubjectOffer(id, tutor_id, subject_id, levels[], price_per_hour, is_active)
+
+TutorVideoIntro(tutor_id, asset_id, status, duration_sec, url)
+
+TutorQualification(id, tutor_id, asset_id, name, file_url, created_at)
+
+10) Sahifa bo‘yicha aniq “flow” (UI harakatlari ketma-ketligi)
+
+A. Asosiy ma’lumotlar:
+
+Sahifa ochilganda → GET /v1/tutors/me/profile-screen.
+
+“Profilni tahrirlash” → forma submit → PATCH /v1/tutors/me.
+
+Avatarni yangilash → assets/uploads → POST /tutors/me/avatar.
+
+Telefonni yangilash → phone/change/start → phone/change/verify.
+
+UI progress → completeness qiymatini real-time yangilaydi.
+
+B. Video tanishuv:
+
+“Yuklash” → assets/uploads (video) → POST /tutors/me/video-intro.
+
+Poll → GET /tutors/me/video-intro (yoki WS). ready bo‘lsa preview.
+
+C. Fanlar & narxlar:
+
+GET /subjects, /subjects/levels, /subjects/exams, /tutors/me/subjects.
+
+Card qo‘shish/yangilash → POST /tutors/me/subjects (batch upsert).
+
+Narxni tez o‘zgartirish → PUT /tutors/me/subjects/{id}/price.
+
+D. Kvalifikatsiyalar:
+
+Dropzone → assets/uploads (document) → POST /tutors/me/qualifications.
+
+O‘chirish kerak bo‘lsa → DELETE /tutors/me/qualifications/{id}.
+
+E. Ommaviy profil ko‘rish:
+
+GET /v1/tutors/me/public-preview → kartalar, narx, video, taglar.
+
+isPublishable=false bo‘lsa – dialogda “nimani to‘ldirish kerak” ro‘yxati.
+
+
+A) Yangi tutor (toza akkaunt) — tavsiya etilgan smoke ketma-ketlik
+
+Health
+
+GET /v1/healthz
+
+Auth
+2) (Variant 1) POST /v1/auth/signup/start → POST /v1/auth/signup/verify → access token
+3) (Variant 2) Agar allaqachon user bor bo‘lsa: POST /v1/auth/login → access token
+
+Onboarding (bosqichma-bosqich)
+4) PATCH /v1/tutors/onboarding/profile-basic
+
+Kutilgan: 200 { ok:true, next:"qualification" }
+
+Sinov: bio < 200 belgi yuborsangiz 400/422 kuting; email dublikati bo‘lsa 409 EMAIL_TAKEN.
+
+PATCH /v1/tutors/onboarding/qualification
+
+Kutilgan: 200 { ok:true, next:"submit" }
+
+Sinov: basic qilmasdan yuborsangiz 409 ONBOARDING_STEP_ORDER.
+
+POST /v1/tutors/onboarding/submit
+
+Kutilgan: 200 { status:"under_review", next:"review" }.
+
+Profil ekrani (hydrate)
+7) GET /v1/tutors/me/profile-screen
+
+completeness, publicPreview.blockingReasons ni ko‘ring (hali “no_subject”, “bio_too_short” bo‘lishi mumkin — bio>200 qilingan bo‘lsa yo‘qoladi).
+
+Asosiy profil tahriri + If-Match
+8) GET /v1/tutors/me → updated_at ni oling.
+9) PATCH /v1/tutors/me (Header: If-Match: <updated_at>)
+
+Kutilgan: 200 va audit yangilanadi.
+
+Sinov: eski If-Match bilan qayta yuboring → 409 VERSION_CONFLICT.
+
+Sinov: bio ichiga link/telefon/email qo‘shing → sanitizer ishlashi yoki 422 CONTENT_PROFANE (agar so‘kinishlar bo‘lsa).
+
+Avatar
+10) POST /v1/tutors/me/avatar { assetId }
+- Kutilgan: 200 va avatarUrl.
+- Sinov: noto‘g‘ri assetId → 422 ASSET_INVALID.
+
+Teaching tags (daraja/imtihon)
+11) PUT /v1/tutors/me/teaching-tags → GET bilan tekshiring.
+
+Subjects & Pricing (card’lar)
+12) GET /v1/subjects, GET /v1/subjects/levels, GET /v1/subjects/exams
+13) POST /v1/tutors/me/subjects (Header: Idempotency-Key)
+- Body: "levels":["all"] → server A1..C2 ga expand qiladi.
+- Kutilgan: 200 va offers[].
+- Sinov: bir xil taklifni yana yuborish → 409 OFFER_DUPLICATE.
+- Sinov: xuddi shu Idempotency-Key bilan qayta yuboring → o‘sha javob (dublikat yaratilmaydi).
+14) PUT /v1/tutors/me/subjects/{id}/price → narx yangilanishini tekshiring.
+15) (Ixtiyoriy konflikt sinovi) DELETE /v1/tutors/me/subjects/{id}
+- Agar bu offer bo‘yicha pending/confirmed booking bo‘lsa → 409 OFFER_BOOKING_CONFLICT va is_active=false.
+- Aks holda → 204.
+
+Video intro
+16) GET /v1/tutors/me/video-intro (bo‘sh)
+17) POST /v1/tutors/me/video-intro { assetId } → status:"processing"
+18) GET /v1/tutors/me/video-intro (polling; MVP’da “processing”da qolishi mumkin)
+19) DELETE /v1/tutors/me/video-intro (ixtiyoriy)
+
+Qualifications (hujjatlar)
+20) POST /v1/tutors/me/qualifications { assetId, name, type }
+- Kutilgan: 200 qaydnomasi.
+- Sinov: noto‘g‘ri tur/hajm → 422 ASSET_TYPE_UNSUPPORTED / ASSET_TOO_LARGE.
+21) GET /v1/tutors/me/qualifications
+22) DELETE /v1/tutors/me/qualifications/{id} (ixtiyoriy)
+
+Completeness & Public preview (yakuniy tekshiruv)
+
+GET /v1/tutors/me/completeness
+
+GET /v1/tutors/me/public-preview
+
+Maqsad: isPublishable:true, blockingReasons:[] bo‘lishi.
+
+Throttling (ixtiyoriy)
+
+PATCH /v1/tutors/me ni 30 martadan ko‘p/daqiqada urib ko‘ring → 429
+
+POST /v1/tutors/me/avatar yoki POST /v1/tutors/me/qualifications ni 10 martadan ko‘p/soat → 429
+
+B) Mavjud tutor (onboarding tugagan) — qisqa regress
+
+Auth → token oling
+
+GET /v1/tutors/me/profile-screen
+
+GET /v1/tutors/me → PATCH /v1/tutors/me (If-Match)
+
+POST /v1/tutors/me/avatar
+
+PUT /v1/tutors/me/teaching-tags
+
+POST /v1/tutors/me/subjects (Idempotency-Key) → PUT /.../price → DELETE /... (ixtiyoriy konflikt sinovi)
+
+POST /v1/tutors/me/video-intro (ixtiyoriy)
+
+POST /v1/tutors/me/qualifications → GET → (ixtiyoriy DELETE)
+
+GET /v1/tutors/me/completeness, GET /v1/tutors/me/public-preview

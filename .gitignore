@@ -1,0 +1,77 @@
+#############################
+# OS / editor junk
+#############################
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+#############################
+# Python
+#############################
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.Python
+
+.venv
+.venv/
+venv/
+ENV/
+env/
+
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+#############################
+# Django / DRF
+#############################
+*.log
+local_settings.py
+
+# Local uploads / collected static
+media/
+staticfiles/
+apps/media/
+
+#############################
+# Celery
+#############################
+celerybeat-schedule
+celerybeat-schedule.*
+
+#############################
+# Env files (keep the example)
+#############################
+.env
+.env.*
+!.env.example
+
+#############################
+# Secrets / keys
+#############################
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+limify-key.pem
+limify-ssh-key.pem
+
+#############################
+# Misc
+#############################
+NUL
+*.sqlite3
+node_modules/
+dist/
+build/

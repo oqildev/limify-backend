@@ -1,0 +1,4565 @@
+openapi: 3.0.3
+info:
+  title: Limify API
+  version: 1.0.0
+  description: Limify platforma uchun REST API
+paths:
+  /v1/admin/fees:
+    get:
+      operationId: admin_fees_list
+      summary: List & create fees
+      tags:
+      - Admin
+      - Fees
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeConfig'
+          description: ''
+    post:
+      operationId: admin_fees_create
+      summary: List & create fees
+      tags:
+      - Admin
+      - Fees
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeConfig'
+          description: ''
+  /v1/admin/fees/{id}:
+    get:
+      operationId: admin_fees_retrieve
+      summary: Retrieve/Update/Delete fee
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Admin
+      - Fees
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: admin_fees_partial_update
+      summary: Retrieve/Update/Delete fee
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Admin
+      - Fees
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: admin_fees_destroy
+      summary: Retrieve/Update/Delete fee
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Admin
+      - Fees
+      responses:
+        '204':
+          description: No response body
+  /v1/admin/promotions/campaigns:
+    get:
+      operationId: admin_promotions_campaigns_retrieve
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/campaigns/{id}:
+    patch:
+      operationId: admin_promotions_campaigns_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/campaigns/{id}/mark-paid:
+    post:
+      operationId: admin_promotions_campaigns_mark_paid_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/creatives:
+    get:
+      operationId: admin_promotions_creatives_retrieve
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/creatives/{id}:
+    patch:
+      operationId: admin_promotions_creatives_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/packages:
+    get:
+      operationId: admin_promotions_packages_retrieve
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: admin_promotions_packages_create
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/promotions/packages/{id}:
+    patch:
+      operationId: admin_promotions_packages_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      responses:
+        '200':
+          description: No response body
+  /v1/admin/tutors/{tutor_id}/approve:
+    post:
+      operationId: admin_tutors_approve_create
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTutorApproveIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminTutorApproveIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminTutorApproveIn'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/admin/tutors/{tutor_id}/reject:
+    post:
+      operationId: admin_tutors_reject_create
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTutorRejectIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminTutorRejectIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminTutorRejectIn'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/admin/tutors/reviews:
+    get:
+      operationId: admin_tutors_reviews_retrieve
+      description: GET /api/v1/admin/tutors/reviews?status=under_review|approved|rejected&query=ali
+      tags:
+      - admin
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/login:
+    post:
+      operationId: auth_login_create
+      description: Login (phone+password). deviceId opsional. device_id claim refresh/access
+        tokenlarga qo'shiladi.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/me:
+    get:
+      operationId: auth_me_retrieve
+      description: Current session user (cookie/header auth)
+      tags:
+      - auth
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/signup/resend:
+    post:
+      operationId: auth_signup_resend_create
+      description: OTP qayta yuborish
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupResend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupResend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupResend'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/signup/start:
+    post:
+      operationId: auth_signup_start_create
+      description: Boshlang'ich signup OTP yuborish. Mock rejimda mockCode qaytadi.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupStart'
+            examples:
+              SignupStart:
+                value:
+                  phone: '+998901234567'
+                  role: student
+                  firstName: Ali
+                  lastName: Valiyev
+                  birthDate: '2005-01-01'
+                  location: Tashkent
+                  password: Secret123!
+                  acceptTerms: true
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupStart'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupStart'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                SignupStart:
+                  value:
+                    phone: '+998901234567'
+                    role: student
+                    firstName: Ali
+                    lastName: Valiyev
+                    birthDate: '2005-01-01'
+                    location: Tashkent
+                    password: Secret123!
+                    acceptTerms: true
+          description: ''
+  /v1/auth/signup/verify:
+    post:
+      operationId: auth_signup_verify_create
+      description: OTP verifikatsiya va JWT juftlik. deviceId berilsa token payload
+        device_id bilan.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/token/logout:
+    post:
+      operationId: auth_token_logout_create
+      description: Logout (blacklist refresh token from cookie/body) and clear auth
+        cookies
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/auth/token/refresh:
+    post:
+      operationId: auth_token_refresh_create
+      description: Refresh token yangilash (rotation sozlangan bo'lsa refresh ham).
+        device_id claim saqlanadi.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/conversations/{conversation_id}/attachments/presign:
+    post:
+      operationId: conversations_attachments_presign_create
+      summary: Presign upload URL for a chat attachment
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                contentType:
+                  type: string
+                contentLength:
+                  type: integer
+                messageId:
+                  type: string
+                  nullable: true
+              required:
+              - filename
+              - contentType
+              - contentLength
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/conversations/{conversation_id}/attachments/presign-download:
+    get:
+      operationId: conversations_attachments_presign_download_retrieve
+      summary: Presign download URL for a chat attachment (private)
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: key
+        schema:
+          type: string
+      tags:
+      - conversations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/courses:
+    get:
+      operationId: courses_list
+      description: List all published courses. Filter by type, subject, or tutor.
+      summary: List courses
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Limit results
+      - in: query
+        name: offset
+        schema:
+          type: integer
+        description: Offset for pagination
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Filter by status
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Filter by subject slug
+      - in: query
+        name: tutor
+        schema:
+          type: integer
+        description: Filter by tutor ID
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: 'Filter by course type: ''individual'' or ''group'''
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupCourseList'
+          description: ''
+  /v1/courses/{course_id}:
+    get:
+      operationId: courses_retrieve
+      description: Get course details.
+      summary: Get group course details
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/courses/{course_id}/sessions:
+    get:
+      operationId: courses_sessions_list
+      description: List sessions for a course.
+      summary: List course sessions
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - courses
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseSessionList'
+          description: ''
+  /v1/integrations/health/sms/:
+    get:
+      operationId: integrations_health_sms_retrieve
+      summary: SMS provider health
+      tags:
+      - Integrations
+      responses:
+        '200':
+          description: Eskiz provider health OK/FAIL
+  /v1/lessons/{session_id}/join:
+    post:
+      operationId: lessons_join_create
+      description: Checks lesson access (tutor or enrolled student) and returns a
+        backend-issued Jitsi JWT.
+      summary: Join lesson (Jitsi JWT)
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lessons
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonJoin'
+          description: ''
+  /v1/me/devices:
+    get:
+      operationId: me_devices_retrieve
+      description: Aktiv device ro'yxati
+      tags:
+      - me
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/me/devices/{id}:
+    patch:
+      operationId: me_devices_partial_update
+      description: Device patch (pushToken) yoki delete (faqat shu device refreshlarini
+        blacklist qilish)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: me_devices_destroy
+      description: Device patch (pushToken) yoki delete (faqat shu device refreshlarini
+        blacklist qilish)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/me/promotions/campaigns:
+    get:
+      operationId: me_promotions_campaigns_retrieve
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: me_promotions_campaigns_create
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/campaigns/{id}/checkout:
+    post:
+      operationId: me_promotions_campaigns_checkout_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/creatives:
+    get:
+      operationId: me_promotions_creatives_retrieve
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: me_promotions_creatives_create
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/creatives/{id}:
+    patch:
+      operationId: me_promotions_creatives_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/creatives/{id}/submit:
+    post:
+      operationId: me_promotions_creatives_submit_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/creatives/image/presign:
+    post:
+      operationId: me_promotions_creatives_image_presign_create
+      description: Generate presigned PUT URL for promo creative image (tutor only).
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/me/promotions/packages:
+    get:
+      operationId: me_promotions_packages_retrieve
+      tags:
+      - me
+      responses:
+        '200':
+          description: No response body
+  /v1/onboarding/status:
+    get:
+      operationId: onboarding_status_retrieve
+      summary: Get onboarding status
+      parameters:
+      - in: query
+        name: role
+        schema:
+          type: string
+        description: Force role context (student|tutor)
+      tags:
+      - onboarding
+      responses:
+        '200':
+          description: Onboarding state with next step
+  /v1/onboarding/steps:
+    get:
+      operationId: onboarding_steps_retrieve
+      summary: List onboarding step catalogs for roles
+      tags:
+      - onboarding
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/payments/freedompay/webhook:
+    post:
+      operationId: payments_freedompay_webhook_create
+      description: |-
+        Minimal webhook handler for FreedomPay callbacks.
+
+        Expected payload (MVP):
+          { paymentId: <uuid>, success: true|false, providerRef?: str }
+
+        This keeps the contract simple until FreedomPay's exact webhook format is wired in.
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/promotions:
+    get:
+      operationId: promotions_retrieve
+      tags:
+      - promotions
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/sessions/{session_id}/end:
+    post:
+      operationId: sessions_end_create
+      description: Tutor ends a session (marks as COMPLETED).
+      summary: End session (tutor only)
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sessions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSessionDetail'
+          description: ''
+  /v1/sessions/{session_id}/start:
+    post:
+      operationId: sessions_start_create
+      description: Tutor starts a session (marks as LIVE).
+      summary: Start session (tutor only)
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sessions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSessionDetail'
+          description: ''
+  /v1/student/dashboard:
+    get:
+      operationId: student_dashboard_retrieve
+      tags:
+      - student
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDashboardOut'
+              examples:
+                StudentDashboard:
+                  value:
+                    role: student
+                    profileProgress:
+                      ok: true
+                      data:
+                        completion: 0.0
+                        label: Boshlanish
+                    summaryCards:
+                      ok: true
+                      data:
+                        totalLessons: 0
+                        favoriteTutors: 0
+                        ongoingLessons: 0
+                        avgRatingGiven: 0
+                    nextLesson:
+                      ok: true
+                      data: null
+                    recommendedTutors:
+                      ok: true
+                      data: []
+                    upcomingLessons:
+                      ok: true
+                      data: []
+                    learningProgress:
+                      ok: true
+                      data:
+                        levelLabel: null
+                        hoursThisMonth: 0
+                        completedLessons: 0
+                        avgRating: 0
+                        goalsProgress: 0
+                    recentMessages:
+                      ok: true
+                      data: []
+                    tasks:
+                      ok: true
+                      data: []
+                    reviewsPending:
+                      ok: true
+                      data:
+                        count: 0
+                        items: []
+                    notifications:
+                      ok: true
+                      data:
+                        unread: 0
+                        items: []
+                  summary: Student dashboard
+          description: ''
+  /v1/students/me:
+    get:
+      operationId: students_me_retrieve
+      tags:
+      - students
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: students_me_partial_update
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentMe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentMe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentMe'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/students/me/activities:
+    get:
+      operationId: students_me_activities_retrieve
+      summary: Student activity feed (humanized)
+      tags:
+      - students
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityFeedOut'
+          description: ''
+  /v1/students/me/avatar:
+    post:
+      operationId: students_me_avatar_create
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentAvatarUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentAvatarUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentAvatarUpdate'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/students/me/sessions:
+    get:
+      operationId: students_me_sessions_retrieve
+      description: Returns a schedule for the authenticated student (course sessions),
+        grouped by local date (X-Timezone).
+      summary: Student sessions (grouped by day)
+      tags:
+      - students
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentSessionsOut'
+          description: ''
+  /v1/students/onboarding/profile:
+    patch:
+      operationId: students_onboarding_profile_partial_update
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentLearningProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentLearningProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentLearningProfile'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/subjects/:
+    get:
+      operationId: subjects_list
+      description: |-
+        Legacy subject viewset - kept for backward compatibility.
+        Returns format: {"next": null, "previous": null, "results": [...]}
+        Use SubjectSearchView for the new Subjects page API.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubjectList'
+          description: ''
+  /v1/subjects/{id}/:
+    get:
+      operationId: subjects_retrieve
+      description: |-
+        Legacy subject viewset - kept for backward compatibility.
+        Returns format: {"next": null, "previous": null, "results": [...]}
+        Use SubjectSearchView for the new Subjects page API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this subject.
+        required: true
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+          description: ''
+  /v1/subjects/{slug}/levels:
+    get:
+      operationId: subjects_levels_retrieve_2
+      description: Levels for a specific subject slug according to its scheme
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/subjects/card/{subject_id_or_slug}:
+    get:
+      operationId: subjects_card_retrieve
+      description: Get detailed information about a subject including tutors count,
+        price range, rating, and levels
+      summary: Get subject details
+      parameters:
+      - in: path
+        name: subject_id_or_slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubjectDetail'
+          description: ''
+        '404':
+          description: Subject not found
+  /v1/subjects/categories:
+    get:
+      operationId: subjects_categories_list
+      description: List available subject categories for UI filters.
+      summary: List subject categories
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubjectCategoryOption'
+          description: ''
+  /v1/subjects/exams:
+    get:
+      operationId: subjects_exams_retrieve
+      description: List of supported exam/prep tags
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/subjects/highlights:
+    get:
+      operationId: subjects_highlights_retrieve
+      description: Top subjects by qualified tutor count for the homepage section.
+      summary: Homepage subject cards
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: 1-24
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubjectHighlightsResponse'
+          description: ''
+  /v1/subjects/levels:
+    get:
+      operationId: subjects_levels_retrieve
+      description: Levels by scheme or grouped if no scheme provided. Use ?scheme=CEFR|AGEBAND|GENERIC3|K12|NONE
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/subjects/schemes:
+    get:
+      operationId: subjects_schemes_retrieve
+      description: List of supported level schemes
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/subjects/search:
+    get:
+      operationId: subjects_search_retrieve
+      description: Search subjects with filters (category, level, rating) and pagination
+      summary: Search and filter subjects
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: One of SubjectCategory values
+      - in: query
+        name: level
+        schema:
+          type: string
+        description: Offer level tag (e.g. elementary, middle_school, A1)
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: 1-50
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search in name/description
+      - in: query
+        name: ratingMin
+        schema:
+          type: number
+        description: Minimum subject average rating (0-5)
+      - in: query
+        name: sort
+        schema:
+          type: string
+        description: popularity|rating|price_low|price_high|name
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubjectSearchResponse'
+          description: ''
+        '400':
+          description: Validation error (RFC7807)
+  /v1/subscriptions:
+    get:
+      operationId: subscriptions_retrieve
+      description: List student's subscriptions.
+      summary: List my course subscriptions
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySubscriptionsOut'
+          description: ''
+  /v1/subscriptions/{subscription_id}:
+    get:
+      operationId: subscriptions_retrieve_2
+      description: Subscription details and management.
+      summary: Get subscription details
+      parameters:
+      - in: path
+        name: subscription_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSubscription'
+          description: ''
+    delete:
+      operationId: subscriptions_destroy
+      description: Subscription details and management.
+      summary: Cancel subscription
+      parameters:
+      - in: path
+        name: subscription_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSubscription'
+          description: ''
+  /v1/subscriptions/{subscription_id}/checkout:
+    post:
+      operationId: subscriptions_checkout_create
+      description: Returns paymentId and redirectUrl for FreedomPay checkout.
+      summary: Checkout subscription payment (FreedomPay)
+      parameters:
+      - in: path
+        name: subscription_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentId:
+                    type: string
+                    format: uuid
+                  redirectUrl:
+                    type: string
+                    format: uri
+          description: ''
+  /v1/subscriptions/payments/freedompay/webhook:
+    post:
+      operationId: subscriptions_payments_freedompay_webhook_create
+      description: Handle FreedomPay callback. Activates subscription on success.
+      summary: Subscription payment webhook (FreedomPay)
+      tags:
+      - subscriptions
+      requestBody:
+        content:
+          type:
+            schema:
+              type: object
+              additionalProperties: {}
+              description: Unspecified request body
+          properties:
+            schema:
+              paymentId:
+                type: string
+                format: uuid
+              success:
+                type: boolean
+              providerRef:
+                type: string
+          required:
+            schema:
+              type: object
+              additionalProperties: {}
+              description: Unspecified request body
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+          description: ''
+  /v1/subscriptions/subscribe:
+    post:
+      operationId: subscriptions_subscribe_create
+      description: Subscribe to a course.
+      summary: Subscribe to a group course
+      tags:
+      - subscriptions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscribe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Subscribe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Subscribe'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSubscription'
+          description: ''
+  /v1/tags/:
+    get:
+      operationId: tags_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      tags:
+      - tags
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTagList'
+          description: ''
+  /v1/tags/{id}/:
+    get:
+      operationId: tags_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this tag.
+        required: true
+      tags:
+      - tags
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+          description: ''
+  /v1/tutor/dashboard:
+    get:
+      operationId: tutor_dashboard_retrieve
+      tags:
+      - tutor
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TutorDashboardOut'
+              examples:
+                TutorDashboard:
+                  value:
+                    role: tutor
+                    profileProgress:
+                      ok: true
+                      data:
+                        completion: 0.0
+                        label: Boshlanish
+                    summaryCards:
+                      ok: true
+                      data:
+                        totalLessons: 0
+                        taughtStudents: 0
+                        avgRating: 0
+                        totalEarningsUzs: 0
+                    todayLessons:
+                      ok: true
+                      data: []
+                    bookingRequests:
+                      ok: true
+                      data: []
+                    thisMonthStats:
+                      ok: true
+                      data:
+                        completionRate: 0
+                        responseTimeAvg: '0'
+                        newStudents: 0
+                        monthlyEarningsUzs: 0
+                  summary: Tutor dashboard
+          description: ''
+  /v1/tutors/:
+    get:
+      operationId: tutors_retrieve
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/tutors/{tutor_id}:
+    get:
+      operationId: tutors_retrieve_2
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/tutors/{tutor_id}/availability:
+    get:
+      operationId: tutors_availability_retrieve
+      description: Public API for students to view tutor slots
+      summary: Public tutor slots (local TZ)
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotsOut'
+          description: ''
+  /v1/tutors/{tutor_id}/resources:
+    get:
+      operationId: tutors_resources_retrieve
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/tutors/{tutor_id}/reviews:
+    get:
+      operationId: tutors_reviews_retrieve
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/tutors/{tutor_id}/reviews/summary:
+    get:
+      operationId: tutors_reviews_summary_retrieve
+      parameters:
+      - in: path
+        name: tutor_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /v1/tutors/kyc:
+    get:
+      operationId: tutors_kyc_retrieve
+      description: List and attach tutor KYC documents after direct S3 upload.
+      summary: List my KYC documents
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: tutors_kyc_create
+      description: List and attach tutor KYC documents after direct S3 upload.
+      summary: Attach a KYC document after upload
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                docId:
+                  type: string
+                  enum:
+                  - document
+                key:
+                  type: string
+                filename:
+                  type: string
+                contentType:
+                  type: string
+                sizeBytes:
+                  type: integer
+              required:
+              - docId
+              - key
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/kyc/presign:
+    post:
+      operationId: tutors_kyc_presign_create
+      summary: Presign upload URL for KYC document (private)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                docId:
+                  type: string
+                  enum:
+                  - document
+                filename:
+                  type: string
+                contentType:
+                  type: string
+                contentLength:
+                  type: integer
+              required:
+              - docId
+              - filename
+              - contentType
+              - contentLength
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/kyc/presign-download:
+    get:
+      operationId: tutors_kyc_presign_download_retrieve
+      summary: Presign download URL for KYC document (private)
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me:
+    get:
+      operationId: tutors_me_retrieve
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TutorProfileOut'
+          description: ''
+    patch:
+      operationId: tutors_me_partial_update
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/availability/exceptions:
+    get:
+      operationId: tutors_me_availability_exceptions_retrieve
+      description: POST add exception; DELETE remove all exceptions for a date
+      summary: List exceptions in range
+      parameters:
+      - in: query
+        name: dateFrom
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: dateTo
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: tutors_me_availability_exceptions_create
+      description: POST add exception; DELETE remove all exceptions for a date
+      summary: Upsert special day exception (deprecated)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExceptionUpsert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExceptionUpsert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExceptionUpsert'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: tutors_me_availability_exceptions_destroy
+      description: POST add exception; DELETE remove all exceptions for a date
+      summary: Delete exceptions for date
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/availability/slots:
+    get:
+      operationId: tutors_me_availability_slots_retrieve
+      description: GET own slots (useful for preview in dashboard)
+      summary: Preview own slots (local TZ)
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotsOut'
+          description: ''
+  /v1/tutors/me/availability/template:
+    get:
+      operationId: tutors_me_availability_template_retrieve
+      description: GET/PUT weekly template and general settings with optimistic versioning.
+      summary: Get availability template & settings
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityTemplate'
+          description: ''
+    put:
+      operationId: tutors_me_availability_template_update
+      description: GET/PUT weekly template and general settings with optimistic versioning.
+      summary: Update template & settings (optimistic version, idempotent)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityTemplate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityTemplate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityTemplate'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/avatar:
+    post:
+      operationId: tutors_me_avatar_create
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvatarUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvatarUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvatarUpdate'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/courses:
+    get:
+      operationId: tutors_me_courses_list
+      description: List all courses created by the authenticated tutor. Filter by
+        type.
+      summary: List tutor's courses
+      parameters:
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: 'Filter by course type: ''individual'' or ''group'''
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupCourseList'
+          description: ''
+    post:
+      operationId: tutors_me_courses_create
+      description: Create a new course. Set courseType='individual' for 1:1 courses
+        (maxStudents automatically set to 1).
+      summary: Create a course (individual or group)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupCourseCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupCourseCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupCourseCreate'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/{course_id}:
+    patch:
+      operationId: tutors_me_courses_partial_update
+      description: 'Partially update a tutor-owned course. To update the course cover
+        image, upload an image via the presign endpoints and then PATCH with `coverImageKey`
+        (or legacy alias `imageKey`). Accepted key prefixes: `course-covers/{userId}/tmp/`
+        or `course-covers/{userId}/{courseId}/`. Cover updates are allowed even when
+        the course is not in draft status. Course structure changes (schedules/lessonsPerWeek/lessonDurationMinutes/durationMonths/startDate)
+        are draft-only. Do not send `coverImageUrl` directly.'
+      summary: Update course
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupCourseUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupCourseUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupCourseUpdate'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/{course_id}/archive:
+    post:
+      operationId: tutors_me_courses_archive_create
+      description: Archive a course (tutor only).
+      summary: Archive course
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/{course_id}/close-enrollment:
+    post:
+      operationId: tutors_me_courses_close_enrollment_create
+      description: Close enrollment for a course (tutor only).
+      summary: Close enrollment for course
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/{course_id}/cover/presign:
+    post:
+      operationId: tutors_me_courses_cover_presign_create_2
+      description: Generate presigned PUT URL for a GroupCourse cover image (tutor
+        only).
+      summary: Presign GroupCourse cover upload (tutor)
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                contentType:
+                  type: string
+                contentLength:
+                  type: integer
+              required:
+              - contentType
+              - contentLength
+      responses:
+        '200':
+          description: Presigned upload URL with key and publicUrl
+  /v1/tutors/me/courses/{course_id}/open-enrollment:
+    post:
+      operationId: tutors_me_courses_open_enrollment_create
+      description: Open enrollment for a course (tutor only).
+      summary: Open enrollment for course
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/{course_id}/unpublish:
+    post:
+      operationId: tutors_me_courses_unpublish_create
+      description: Hide a course from public browsing (tutor only).
+      summary: Unpublish course (hide from public)
+      parameters:
+      - in: path
+        name: course_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupCourseDetail'
+          description: ''
+  /v1/tutors/me/courses/cover/presign:
+    post:
+      operationId: tutors_me_courses_cover_presign_create
+      description: Generate presigned PUT URL for a course cover image before course
+        exists (tutor only).
+      summary: Presign tmp GroupCourse cover upload (tutor)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                contentType:
+                  type: string
+                contentLength:
+                  type: integer
+              required:
+              - contentType
+              - contentLength
+      responses:
+        '200':
+          description: Presigned upload URL with key and publicUrl
+  /v1/tutors/me/profile-screen:
+    get:
+      operationId: tutors_me_profile_screen_retrieve
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileScreen'
+          description: ''
+  /v1/tutors/me/quick-settings:
+    get:
+      operationId: tutors_me_quick_settings_retrieve
+      summary: Get quick settings
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickSettings'
+          description: ''
+    put:
+      operationId: tutors_me_quick_settings_update
+      summary: Update quick settings (idempotent)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuickSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuickSettings'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: tutors_me_quick_settings_partial_update
+      summary: Patch quick settings (partial)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuickSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedQuickSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedQuickSettings'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/schedule-performance:
+    get:
+      operationId: tutors_me_schedule_performance_retrieve
+      summary: Schedule performance analytics
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/sessions:
+    get:
+      operationId: tutors_me_sessions_list
+      description: Tutor's upcoming sessions across all courses.
+      summary: List tutor's upcoming sessions
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseSessionDetail'
+          description: ''
+  /v1/tutors/me/stats:
+    get:
+      operationId: tutors_me_stats_retrieve
+      summary: Tutor KPI stats
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/teaching-tags:
+    get:
+      operationId: tutors_me_teaching_tags_retrieve
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeachingTags'
+          description: ''
+    put:
+      operationId: tutors_me_teaching_tags_update
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeachingTags'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeachingTags'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeachingTags'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/me/time-off:
+    get:
+      operationId: tutors_me_time_off_retrieve
+      summary: List time-off (optionally filtered by date range)
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: dateFrom
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: dateTo
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: tutors_me_time_off_create
+      summary: Create time-off (vacation/break)
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeOffCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimeOffCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimeOffCreate'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOffItem'
+          description: ''
+  /v1/tutors/me/time-off/{id}:
+    patch:
+      operationId: tutors_me_time_off_partial_update
+      summary: Update time-off item
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeOffUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeOffUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTimeOffUpdate'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOffItem'
+          description: ''
+    delete:
+      operationId: tutors_me_time_off_destroy
+      summary: Delete time-off item
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tutors
+      responses:
+        '204':
+          description: No response body
+  /v1/tutors/me/video-intro:
+    get:
+      operationId: tutors_me_video_intro_retrieve
+      tags:
+      - tutors
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoIntro'
+          description: ''
+    post:
+      operationId: tutors_me_video_intro_create
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoIntroUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VideoIntroUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VideoIntroUpdate'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: tutors_me_video_intro_destroy
+      tags:
+      - tutors
+      responses:
+        '204':
+          description: No response body
+  /v1/tutors/onboarding/profile-basic:
+    patch:
+      operationId: tutors_onboarding_profile_basic_partial_update
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorProfileBasic'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/tutors/onboarding/qualification:
+    patch:
+      operationId: tutors_onboarding_qualification_partial_update
+      tags:
+      - tutors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorQualification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorQualification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTutorQualification'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/uploads/presign:
+    post:
+      operationId: uploads_presign_create
+      summary: Generate S3 presigned PUT for generic uploads
+      tags:
+      - uploads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                purpose:
+                  type: string
+                  description: Upload purpose (e.g. tutor_avatar, tutor_intro_video)
+                filename:
+                  type: string
+                  description: Original file name (optional)
+                key:
+                  type: string
+                  description: Target object key in bucket (legacy mode)
+                contentType:
+                  type: string
+                contentLength:
+                  type: integer
+              required:
+              - contentType
+              - contentLength
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+components:
+  schemas:
+    ActivityFeedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        icon:
+          type: string
+        related_ids:
+          type: object
+          additionalProperties:
+            type: string
+            nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - icon
+      - id
+      - related_ids
+      - subtitle
+      - title
+      - type
+    ActivityFeedOut:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityFeedEvent'
+        limit:
+          type: integer
+      required:
+      - items
+      - limit
+    AdminTutorApproveIn:
+      type: object
+      properties:
+        note:
+          type: string
+    AdminTutorRejectIn:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
+    AvailabilityTemplate:
+      type: object
+      properties:
+        timeZone:
+          type: string
+        maxAdvanceDays:
+          type: integer
+          maximum: 180
+          minimum: 1
+        defaultLessonDuration:
+          $ref: '#/components/schemas/DefaultLessonDurationEnum'
+        breakBetweenMinutes:
+          $ref: '#/components/schemas/BreakBetweenMinutesEnum'
+        days:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/DayConfig'
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - breakBetweenMinutes
+      - days
+      - defaultLessonDuration
+      - maxAdvanceDays
+    AvatarUpdate:
+      type: object
+      properties:
+        assetId:
+          type: string
+          maxLength: 64
+        key:
+          type: string
+          maxLength: 512
+        url:
+          type: string
+          format: uri
+    BlankEnum:
+      enum:
+      - ''
+    BreakBetweenMinutesEnum:
+      enum:
+      - 0
+      - 5
+      - 10
+      - 15
+      - 20
+      - 30
+      type: integer
+      description: |-
+        * `0` - 0
+        * `5` - 5
+        * `10` - 10
+        * `15` - 15
+        * `20` - 20
+        * `30` - 30
+    CourseSchedule:
+      type: object
+      description: Schedule slot for a course.
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+          description: 0=Monday, 6=Sunday
+        weekdayName:
+          type: string
+          readOnly: true
+        start_time:
+          type: string
+          format: time
+      required:
+      - start_time
+      - weekday
+      - weekdayName
+    CourseScheduleInput:
+      type: object
+      description: Input for creating schedule slots.
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        startTime:
+          type: string
+          format: time
+      required:
+      - startTime
+      - weekday
+    CourseSessionDetail:
+      type: object
+      description: Full session details with participants.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sessionNumber:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Sequential session number (1, 2, 3...)
+        courseName:
+          type: string
+          readOnly: true
+        courseType:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/Status57aEnum'
+        roomUuid:
+          type: string
+          maxLength: 128
+        description:
+          type: string
+        participantsCount:
+          type: integer
+          readOnly: true
+        attendedCount:
+          type: integer
+          readOnly: true
+        recordingUrl:
+          type: string
+          format: uri
+          readOnly: true
+      required:
+      - attendedCount
+      - courseName
+      - courseType
+      - durationMinutes
+      - endAt
+      - id
+      - participantsCount
+      - recordingUrl
+      - roomUuid
+      - sessionNumber
+      - startAt
+    CourseSessionList:
+      type: object
+      description: Compact session info.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sessionNumber:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Sequential session number (1, 2, 3...)
+        courseName:
+          type: string
+          readOnly: true
+        courseType:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/Status57aEnum'
+        roomUuid:
+          type: string
+          maxLength: 128
+      required:
+      - courseName
+      - courseType
+      - durationMinutes
+      - endAt
+      - id
+      - roomUuid
+      - sessionNumber
+      - startAt
+    CourseSubscription:
+      type: object
+      description: Student subscription info.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        courseId:
+          type: string
+          format: uuid
+          readOnly: true
+        courseName:
+          type: string
+          readOnly: true
+        courseType:
+          type: string
+          readOnly: true
+        isIndividual:
+          type: boolean
+          readOnly: true
+        tutorName:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/CourseSubscriptionStatusEnum'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        currentPeriodStart:
+          type: string
+          format: date
+        currentPeriodEnd:
+          type: string
+          format: date
+        monthlyPriceUzs:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        monthsRemaining:
+          type: integer
+          readOnly: true
+        totalPaid:
+          type: integer
+          readOnly: true
+        nextPaymentDate:
+          type: string
+          nullable: true
+          readOnly: true
+        cancelAtPeriodEnd:
+          type: boolean
+          description: If True, subscription ends at current period end
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - courseId
+      - courseName
+      - courseType
+      - createdAt
+      - currentPeriodEnd
+      - currentPeriodStart
+      - endDate
+      - id
+      - isIndividual
+      - monthlyPriceUzs
+      - monthsRemaining
+      - nextPaymentDate
+      - startDate
+      - totalPaid
+      - tutorName
+    CourseSubscriptionStatusEnum:
+      enum:
+      - pending
+      - trial
+      - active
+      - paused
+      - canceled
+      - completed
+      - expired
+      type: string
+      description: |-
+        * `pending` - Pending (awaiting first payment)
+        * `trial` - Trial period
+        * `active` - Active
+        * `paused` - Paused (payment issue)
+        * `canceled` - Canceled
+        * `completed` - Completed (course finished)
+        * `expired` - Expired
+    CourseType50fEnum:
+      enum:
+      - individual
+      - group
+      type: string
+      description: |-
+        * `individual` - individual
+        * `group` - group
+    CourseType6efEnum:
+      enum:
+      - individual
+      - group
+      type: string
+      description: |-
+        * `individual` - Individual (1:1)
+        * `group` - Group
+    DayConfig:
+      type: object
+      properties:
+        active:
+          type: boolean
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeRange'
+      required:
+      - active
+      - windows
+    DefaultLessonDurationEnum:
+      enum:
+      - 30
+      - 45
+      - 60
+      - 90
+      - 120
+      type: integer
+      description: |-
+        * `30` - 30
+        * `45` - 45
+        * `60` - 60
+        * `90` - 90
+        * `120` - 120
+    DurationMonths829Enum:
+      enum:
+      - 3
+      - 4
+      - 6
+      type: integer
+      description: |-
+        * `3` - 3
+        * `4` - 4
+        * `6` - 6
+    DurationMonths8d4Enum:
+      enum:
+      - 3
+      - 4
+      - 6
+      type: integer
+      description: |-
+        * `3` - 3 months
+        * `4` - 4 months
+        * `6` - 6 months
+    ExceptionUpsert:
+      type: object
+      description: Create exception for a date (open or close specific windows)
+      properties:
+        date:
+          type: string
+          format: date
+        isOpen:
+          type: boolean
+        windows:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+              format: time
+      required:
+      - date
+      - isOpen
+    ExperienceYearsEnum:
+      enum:
+      - <1
+      - 1-2
+      - 3-5
+      - 6-10
+      - 10+
+      type: string
+      description: |-
+        * `<1` - <1
+        * `1-2` - 1-2
+        * `3-5` - 3-5
+        * `6-10` - 6-10
+        * `10+` - 10+
+    FeeConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          maxLength: 64
+        percent:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Percent in 0..100
+        is_active:
+          type: boolean
+        valid_from:
+          type: string
+          format: date-time
+          nullable: true
+        valid_to:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - percent
+      - updated_at
+    GroupCourseCreate:
+      type: object
+      description: Create a new course (individual or group) - tutor only.
+      properties:
+        courseType:
+          allOf:
+          - $ref: '#/components/schemas/CourseType50fEnum'
+          default: group
+          description: |-
+            Course type: 'individual' for 1:1, 'group' for multiple students
+
+            * `individual` - individual
+            * `group` - group
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        subjectSlug:
+          type: string
+          maxLength: 64
+        levels:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+        durationMonths:
+          $ref: '#/components/schemas/DurationMonths829Enum'
+        lessonsPerWeek:
+          type: integer
+          maximum: 7
+          minimum: 1
+        lessonDurationMinutes:
+          type: integer
+          maximum: 180
+          minimum: 30
+        maxStudents:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 10
+        minStudents:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 2
+        monthlyPriceUzs:
+          type: integer
+          maximum: 50000000
+          minimum: 50000
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        enrollmentStart:
+          type: string
+          format: date-time
+          nullable: true
+        enrollmentEnd:
+          type: string
+          format: date-time
+          nullable: true
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseScheduleInput'
+        coverImageKey:
+          type: string
+      required:
+      - durationMonths
+      - lessonDurationMinutes
+      - lessonsPerWeek
+      - monthlyPriceUzs
+      - subjectSlug
+      - title
+    GroupCourseDetail:
+      type: object
+      description: Full course details.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        courseType:
+          allOf:
+          - $ref: '#/components/schemas/CourseType6efEnum'
+          description: |-
+            Individual = 1 student max, Group = multiple students
+
+            * `individual` - Individual (1:1)
+            * `group` - Group
+        isIndividual:
+          type: boolean
+          readOnly: true
+        subjectName:
+          type: string
+          readOnly: true
+        subjectSlug:
+          type: string
+          readOnly: true
+        tutorName:
+          type: string
+          readOnly: true
+        tutorAvatarUrl:
+          type: string
+          readOnly: true
+        levels:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+          description: Target levels for this course
+        durationMonths:
+          allOf:
+          - $ref: '#/components/schemas/DurationMonths8d4Enum'
+          minimum: 0
+          maximum: 32767
+        lessonsPerWeek:
+          type: integer
+          maximum: 7
+          minimum: 1
+        lessonDurationMinutes:
+          type: integer
+          maximum: 180
+          minimum: 30
+        maxStudents:
+          type: integer
+          maximum: 50
+          minimum: 1
+          description: 'For individual courses: 1, for group courses: 2-50'
+        activeStudents:
+          type: integer
+          readOnly: true
+        spotsLeft:
+          type: integer
+          readOnly: true
+        monthlyPriceUzs:
+          type: integer
+          maximum: 10000000
+          minimum: 50000
+          description: Monthly subscription price in UZS (tiyin)
+        totalPrice:
+          type: integer
+          readOnly: true
+        isEnrollmentOpen:
+          type: boolean
+          readOnly: true
+        isListed:
+          type: boolean
+          readOnly: true
+        isEnrollmentClosed:
+          type: boolean
+          readOnly: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+          description: Course start date
+        status:
+          $ref: '#/components/schemas/Status15eEnum'
+        coverImageUrl:
+          type: string
+          format: uri
+          maxLength: 200
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSchedule'
+          readOnly: true
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        enrollmentStart:
+          type: string
+          format: date-time
+          readOnly: true
+        enrollmentEnd:
+          type: string
+          format: date-time
+          readOnly: true
+        tutorId:
+          type: integer
+          readOnly: true
+        tutorHeadline:
+          type: string
+          readOnly: true
+        tutorRating:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        upcomingSessions:
+          type: array
+          items: {}
+          readOnly: true
+      required:
+      - activeStudents
+      - createdAt
+      - enrollmentEnd
+      - enrollmentStart
+      - id
+      - isEnrollmentClosed
+      - isEnrollmentOpen
+      - isIndividual
+      - isListed
+      - monthlyPriceUzs
+      - schedules
+      - spotsLeft
+      - subjectName
+      - subjectSlug
+      - title
+      - totalPrice
+      - tutorAvatarUrl
+      - tutorHeadline
+      - tutorId
+      - tutorName
+      - tutorRating
+      - upcomingSessions
+    GroupCourseList:
+      type: object
+      description: Compact course info for lists.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        courseType:
+          allOf:
+          - $ref: '#/components/schemas/CourseType6efEnum'
+          description: |-
+            Individual = 1 student max, Group = multiple students
+
+            * `individual` - Individual (1:1)
+            * `group` - Group
+        isIndividual:
+          type: boolean
+          readOnly: true
+        subjectName:
+          type: string
+          readOnly: true
+        subjectSlug:
+          type: string
+          readOnly: true
+        tutorName:
+          type: string
+          readOnly: true
+        tutorAvatarUrl:
+          type: string
+          readOnly: true
+        levels:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+          description: Target levels for this course
+        durationMonths:
+          allOf:
+          - $ref: '#/components/schemas/DurationMonths8d4Enum'
+          minimum: 0
+          maximum: 32767
+        lessonsPerWeek:
+          type: integer
+          maximum: 7
+          minimum: 1
+        lessonDurationMinutes:
+          type: integer
+          maximum: 180
+          minimum: 30
+        maxStudents:
+          type: integer
+          maximum: 50
+          minimum: 1
+          description: 'For individual courses: 1, for group courses: 2-50'
+        activeStudents:
+          type: integer
+          readOnly: true
+        spotsLeft:
+          type: integer
+          readOnly: true
+        monthlyPriceUzs:
+          type: integer
+          maximum: 10000000
+          minimum: 50000
+          description: Monthly subscription price in UZS (tiyin)
+        totalPrice:
+          type: integer
+          readOnly: true
+        isEnrollmentOpen:
+          type: boolean
+          readOnly: true
+        isListed:
+          type: boolean
+          readOnly: true
+        isEnrollmentClosed:
+          type: boolean
+          readOnly: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+          description: Course start date
+        status:
+          $ref: '#/components/schemas/Status15eEnum'
+        coverImageUrl:
+          type: string
+          format: uri
+          maxLength: 200
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSchedule'
+          readOnly: true
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - activeStudents
+      - createdAt
+      - id
+      - isEnrollmentClosed
+      - isEnrollmentOpen
+      - isIndividual
+      - isListed
+      - monthlyPriceUzs
+      - schedules
+      - spotsLeft
+      - subjectName
+      - subjectSlug
+      - title
+      - totalPrice
+      - tutorAvatarUrl
+      - tutorName
+    GroupCourseUpdateStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      - canceled
+      type: string
+      description: |-
+        * `draft` - draft
+        * `published` - published
+        * `archived` - archived
+        * `canceled` - canceled
+    LessonJoin:
+      type: object
+      description: Response for joining a lesson via Jitsi.
+      properties:
+        room:
+          type: string
+        token:
+          type: string
+      required:
+      - room
+      - token
+    LevelEnum:
+      enum:
+      - beginner
+      - elementary
+      - intermediate
+      - advanced
+      - expert
+      type: string
+      description: |-
+        * `beginner` - Beginner
+        * `elementary` - Elementary
+        * `intermediate` - Intermediate
+        * `advanced` - Advanced
+        * `expert` - Expert
+    Login:
+      type: object
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+        deviceId:
+          type: string
+      required:
+      - password
+      - phone
+    MySubscriptionsItems:
+      type: object
+      properties:
+        active:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSubscription'
+        past:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSubscription'
+      required:
+      - active
+      - past
+    MySubscriptionsOut:
+      type: object
+      properties:
+        items:
+          $ref: '#/components/schemas/MySubscriptionsItems'
+      required:
+      - items
+    PaginatedSubjectList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subject'
+    PaginatedTagList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+    PatchedDevice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        deviceId:
+          type: string
+        platform:
+          type: string
+        lastSeen:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        pushToken:
+          type: string
+    PatchedGroupCourseUpdate:
+      type: object
+      description: Update course details.
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        subjectSlug:
+          type: string
+          maxLength: 64
+        levels:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+        durationMonths:
+          $ref: '#/components/schemas/DurationMonths829Enum'
+        lessonsPerWeek:
+          type: integer
+          maximum: 7
+          minimum: 1
+        lessonDurationMinutes:
+          type: integer
+          maximum: 180
+          minimum: 30
+        maxStudents:
+          type: integer
+          maximum: 50
+          minimum: 1
+        minStudents:
+          type: integer
+          maximum: 20
+          minimum: 1
+        monthlyPriceUzs:
+          type: integer
+          maximum: 50000000
+          minimum: 50000
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        enrollmentStart:
+          type: string
+          format: date-time
+          nullable: true
+        enrollmentEnd:
+          type: string
+          format: date-time
+          nullable: true
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseScheduleInput'
+        coverImageKey:
+          type: string
+          description: 'S3 key for uploaded course cover image. Use presign endpoints
+            then PATCH with this key. Allowed prefixes: course-covers/{userId}/tmp/
+            or course-covers/{userId}/{courseId}/'
+        imageKey:
+          type: string
+          writeOnly: true
+          description: Alias for coverImageKey
+        status:
+          $ref: '#/components/schemas/GroupCourseUpdateStatusEnum'
+    PatchedQuickSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        autoApproveRegulars:
+          type: boolean
+        minAdvanceHours:
+          type: integer
+          minimum: 0
+          nullable: true
+        bufferBetweenLessons:
+          type: integer
+          minimum: 0
+          nullable: true
+    PatchedStudentLearningProfile:
+      type: object
+      properties:
+        goals:
+          type: string
+        level:
+          oneOf:
+          - $ref: '#/components/schemas/LevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        subjectSlugs:
+          type: array
+          items:
+            type: string
+    PatchedStudentMe:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        avatarUrl:
+          type: string
+          format: uri
+        location:
+          type: string
+          maxLength: 120
+        timezone:
+          type: string
+          description: Student's timezone (e.g., 'Asia/Tashkent')
+          maxLength: 64
+        goals:
+          type: string
+        level:
+          oneOf:
+          - $ref: '#/components/schemas/LevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        subjectSlugs:
+          type: array
+          items:
+            type: string
+    PatchedTimeOffUpdate:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/Type349Enum'
+        title:
+          type: string
+          maxLength: 140
+        reason:
+          type: string
+          maxLength: 500
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+    PatchedTutorProfileBasic:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 60
+        last_name:
+          type: string
+          maxLength: 60
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        bio:
+          type: string
+        experience_years:
+          oneOf:
+          - $ref: '#/components/schemas/ExperienceYearsEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        languages:
+          type: array
+          items:
+            type: string
+            maxLength: 8
+        headline:
+          type: string
+          maxLength: 120
+        education_text:
+          type: string
+        certifications_text:
+          type: string
+    PatchedTutorQualification:
+      type: object
+      properties:
+        education:
+          type: string
+        certTags:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+        experience_details:
+          type: string
+        recommendations:
+          type: string
+        has_online_experience:
+          type: boolean
+    PeriodEnum:
+      enum:
+      - all
+      - month
+      type: string
+      description: |-
+        * `all` - all
+        * `month` - month
+    ProfileScreen:
+      type: object
+      properties:
+        profile:
+          $ref: '#/components/schemas/TutorProfileOut'
+        videoIntro:
+          allOf:
+          - $ref: '#/components/schemas/VideoIntro'
+          nullable: true
+        subjects:
+          $ref: '#/components/schemas/SubjectsBlock'
+        qualDocs:
+          type: array
+          items:
+            $ref: '#/components/schemas/QualDoc'
+        completeness:
+          type: object
+          additionalProperties: {}
+        publicPreview:
+          type: object
+          additionalProperties: {}
+      required:
+      - completeness
+      - profile
+      - publicPreview
+      - qualDocs
+      - subjects
+      - videoIntro
+    QualDoc:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 140
+        type:
+          type: string
+          maxLength: 32
+        file_url:
+          type: string
+          format: uri
+          maxLength: 200
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        issuer:
+          type: string
+          maxLength: 140
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - name
+    QuickSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        autoApproveRegulars:
+          type: boolean
+        minAdvanceHours:
+          type: integer
+          minimum: 0
+          nullable: true
+        bufferBetweenLessons:
+          type: integer
+          minimum: 0
+          nullable: true
+      required:
+      - autoApproveRegulars
+      - enabled
+    RoleEnum:
+      enum:
+      - student
+      - tutor
+      type: string
+      description: |-
+        * `student` - student
+        * `tutor` - tutor
+    SignupResend:
+      type: object
+      properties:
+        signupToken:
+          type: string
+      required:
+      - signupToken
+    SignupStart:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        phone:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        acceptTerms:
+          type: boolean
+        firstName:
+          type: string
+          maxLength: 60
+          minLength: 2
+        lastName:
+          type: string
+          maxLength: 60
+          minLength: 2
+        birthDate:
+          type: string
+          format: date
+        location:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+      required:
+      - acceptTerms
+      - password
+      - phone
+      - role
+    SignupVerify:
+      type: object
+      properties:
+        signupToken:
+          type: string
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+          pattern: ^[0-9]{6}$
+        deviceId:
+          type: string
+      required:
+      - code
+      - signupToken
+    SlotItem:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/SlotItemStatusEnum'
+      required:
+      - end
+      - start
+    SlotItemStatusEnum:
+      enum:
+      - available
+      - booked
+      - break
+      type: string
+      description: |-
+        * `available` - available
+        * `booked` - booked
+        * `break` - break
+    SlotsOut:
+      type: object
+      properties:
+        timeZone:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+        slotMinutes:
+          type: integer
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotItem'
+      required:
+      - generatedAt
+      - slotMinutes
+      - slots
+      - timeZone
+    SoftBlock:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        data: {}
+        error:
+          type: string
+      required:
+      - ok
+    Status15eEnum:
+      enum:
+      - draft
+      - published
+      - full
+      - in_progress
+      - completed
+      - archived
+      - canceled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `full` - Full (max students reached)
+        * `in_progress` - In Progress
+        * `completed` - Completed
+        * `archived` - Archived
+        * `canceled` - Canceled
+    Status57aEnum:
+      enum:
+      - scheduled
+      - live
+      - completed
+      - canceled
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `live` - Live
+        * `completed` - Completed
+        * `canceled` - Canceled
+    StudentAvatarUpdate:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 512
+        url:
+          type: string
+          format: uri
+        from_:
+          type: string
+          format: date
+          title: 'From '
+        to:
+          type: string
+          format: date
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+    StudentDashboardOut:
+      type: object
+      properties:
+        role:
+          type: string
+        profileProgress:
+          $ref: '#/components/schemas/SoftBlock'
+        summaryCards:
+          $ref: '#/components/schemas/SoftBlock'
+        nextLesson:
+          $ref: '#/components/schemas/SoftBlock'
+        recommendedTutors:
+          $ref: '#/components/schemas/SoftBlock'
+        upcomingLessons:
+          $ref: '#/components/schemas/SoftBlock'
+        learningProgress:
+          $ref: '#/components/schemas/SoftBlock'
+        groupSubscriptions:
+          $ref: '#/components/schemas/SoftBlock'
+        upcomingGroupSessions:
+          $ref: '#/components/schemas/SoftBlock'
+        recentMessages:
+          $ref: '#/components/schemas/SoftBlock'
+        tasks:
+          $ref: '#/components/schemas/SoftBlock'
+        reviewsPending:
+          $ref: '#/components/schemas/SoftBlock'
+        notifications:
+          $ref: '#/components/schemas/SoftBlock'
+      required:
+      - learningProgress
+      - nextLesson
+      - notifications
+      - profileProgress
+      - recentMessages
+      - recommendedTutors
+      - reviewsPending
+      - role
+      - summaryCards
+      - tasks
+      - upcomingLessons
+    StudentSessionItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/Type50fEnum'
+        id:
+          type: string
+        bookingId:
+          type: string
+        sessionId:
+          type: string
+        startAtUTC:
+          type: string
+          format: date-time
+        endAtUTC:
+          type: string
+          format: date-time
+        startAtLocal:
+          type: string
+          format: date-time
+        endAtLocal:
+          type: string
+          format: date-time
+        status:
+          type: string
+        title:
+          type: string
+        tutor:
+          allOf:
+          - $ref: '#/components/schemas/UnifiedTutor'
+          nullable: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/UnifiedSubject'
+          nullable: true
+        course:
+          allOf:
+          - $ref: '#/components/schemas/UnifiedCourse'
+          nullable: true
+        sessionNumber:
+          type: integer
+        join:
+          allOf:
+          - $ref: '#/components/schemas/UnifiedJoin'
+          nullable: true
+      required:
+      - endAtUTC
+      - id
+      - startAtUTC
+      - status
+      - type
+    StudentSessionsDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        weekday:
+          type: integer
+        weekdayName:
+          type: string
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSessionItem'
+      required:
+      - date
+      - sessions
+      - weekday
+      - weekdayName
+    StudentSessionsOut:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSessionsDay'
+        totalSessions:
+          type: integer
+        totalDays:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        hasMore:
+          type: boolean
+        timezone:
+          type: string
+        range:
+          type: object
+          additionalProperties: {}
+      required:
+      - hasMore
+      - items
+      - limit
+      - offset
+      - range
+      - timezone
+      - totalDays
+      - totalSessions
+    Subject:
+      type: object
+      description: Basic subject serializer for simple listings.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        levelScheme:
+          type: string
+      required:
+      - id
+      - levelScheme
+      - name
+    SubjectCard:
+      type: object
+      description: Subject card serializer for the Subjects listing page.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        category:
+          type: string
+        icon:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+          description: Return tags like 'Featured', 'Trending' based on flags.
+          readOnly: true
+        tutorsCount:
+          type: integer
+          description: Get number of tutors teaching this subject.
+          readOnly: true
+        priceRange:
+          type: object
+          additionalProperties: {}
+          description: Get price range for this subject.
+          readOnly: true
+        averageRating:
+          type: number
+          format: double
+          description: Get average rating of tutors teaching this subject.
+          readOnly: true
+        levels:
+          type: array
+          items:
+            type: string
+          description: Get available levels for this subject.
+          readOnly: true
+        levelScheme:
+          type: string
+      required:
+      - averageRating
+      - category
+      - icon
+      - id
+      - levelScheme
+      - levels
+      - name
+      - priceRange
+      - tags
+      - tutorsCount
+    SubjectCategoryOption:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    SubjectDetail:
+      type: object
+      description: Detailed subject serializer with full stats.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        category:
+          type: string
+        icon:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+          description: Return tags like 'Featured', 'Trending' based on flags.
+          readOnly: true
+        tutorsCount:
+          type: integer
+          description: Get number of tutors teaching this subject.
+          readOnly: true
+        priceRange:
+          type: object
+          additionalProperties: {}
+          description: Get price range for this subject.
+          readOnly: true
+        averageRating:
+          type: number
+          format: double
+          description: Get average rating of tutors teaching this subject.
+          readOnly: true
+        levels:
+          type: array
+          items:
+            type: string
+          description: Get available levels for this subject.
+          readOnly: true
+        levelScheme:
+          type: string
+      required:
+      - averageRating
+      - category
+      - icon
+      - id
+      - levelScheme
+      - levels
+      - name
+      - priceRange
+      - tags
+      - tutorsCount
+    SubjectHighlightItem:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        tutorsCount:
+          type: integer
+        tutorSearchParams:
+          type: object
+          additionalProperties: {}
+      required:
+      - name
+      - slug
+      - tutorSearchParams
+      - tutorsCount
+    SubjectHighlightsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectHighlightItem'
+      required:
+      - items
+    SubjectSearchPagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+        hasNext:
+          type: boolean
+        hasPrev:
+          type: boolean
+      required:
+      - hasNext
+      - hasPrev
+      - limit
+      - page
+      - total
+      - totalPages
+    SubjectSearchResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectCard'
+        stats:
+          $ref: '#/components/schemas/SubjectsListingStats'
+        pagination:
+          $ref: '#/components/schemas/SubjectSearchPagination'
+      required:
+      - items
+      - pagination
+      - stats
+    SubjectsBlock:
+      type: object
+      properties:
+        offers:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        courses:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        examTags:
+          type: array
+          items:
+            type: string
+        levelTags:
+          type: array
+          items:
+            type: string
+      required:
+      - examTags
+      - levelTags
+    SubjectsListingStats:
+      type: object
+      properties:
+        subjectsCount:
+          type: integer
+        tutorsCount:
+          type: integer
+        subjectsCountLabel:
+          type: string
+        tutorsCountLabel:
+          type: string
+      required:
+      - subjectsCount
+      - subjectsCountLabel
+      - tutorsCount
+      - tutorsCountLabel
+    Subscribe:
+      type: object
+      description: Subscribe to a course.
+      properties:
+        courseId:
+          type: string
+          format: uuid
+      required:
+      - courseId
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+    TeachingTags:
+      type: object
+      properties:
+        levels:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+        examTags:
+          type: array
+          items:
+            type: string
+            maxLength: 32
+      required:
+      - examTags
+      - levels
+    TimeOffCreate:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/Type349Enum'
+        title:
+          type: string
+          maxLength: 140
+        reason:
+          type: string
+          maxLength: 500
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+      required:
+      - endDate
+      - startDate
+      - type
+    TimeOffItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        reason:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - endDate
+      - id
+      - reason
+      - startDate
+      - title
+      - type
+      - updatedAt
+    TimeRange:
+      type: object
+      properties:
+        start:
+          type: string
+          format: time
+        end:
+          type: string
+          format: time
+      required:
+      - end
+      - start
+    TutorDashboardOut:
+      type: object
+      properties:
+        role:
+          type: string
+        profileProgress:
+          $ref: '#/components/schemas/SoftBlock'
+        profileVisibility:
+          $ref: '#/components/schemas/SoftBlock'
+        summaryCards:
+          $ref: '#/components/schemas/SoftBlock'
+        todayLessons:
+          $ref: '#/components/schemas/SoftBlock'
+        bookingRequests:
+          $ref: '#/components/schemas/SoftBlock'
+        thisMonthStats:
+          $ref: '#/components/schemas/SoftBlock'
+        groupCourses:
+          $ref: '#/components/schemas/SoftBlock'
+        todayGroupSessions:
+          $ref: '#/components/schemas/SoftBlock'
+        groupEarnings:
+          $ref: '#/components/schemas/SoftBlock'
+      required:
+      - bookingRequests
+      - profileProgress
+      - role
+      - summaryCards
+      - thisMonthStats
+      - todayLessons
+    TutorProfileOut:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        headline:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        experienceYears:
+          type: string
+        bio:
+          type: string
+        educationText:
+          type: string
+        certificationsText:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - avatarUrl
+      - bio
+      - certificationsText
+      - educationText
+      - email
+      - experienceYears
+      - firstName
+      - headline
+      - id
+      - lastName
+      - phone
+      - updatedAt
+    Type349Enum:
+      enum:
+      - vacation
+      - break
+      type: string
+      description: |-
+        * `vacation` - vacation
+        * `break` - break
+    Type50fEnum:
+      enum:
+      - individual
+      - group
+      type: string
+      description: |-
+        * `individual` - individual
+        * `group` - group
+    UnifiedCourse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/UnifiedSubject'
+          nullable: true
+      required:
+      - id
+      - title
+    UnifiedJoin:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        endpoint:
+          type: string
+          nullable: true
+      required:
+      - allowed
+    UnifiedSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
+    UnifiedTutor:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+      required:
+      - fullName
+      - id
+    VideoIntro:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/VideoIntroStatusEnum'
+        url:
+          type: string
+          format: uri
+          maxLength: 200
+        duration_sec:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        thumb_url:
+          type: string
+          format: uri
+          maxLength: 200
+    VideoIntroStatusEnum:
+      enum:
+      - empty
+      - processing
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `empty` - empty
+        * `processing` - processing
+        * `ready` - ready
+        * `failed` - failed
+    VideoIntroUpdate:
+      type: object
+      properties:
+        assetId:
+          type: string
+          maxLength: 64
+        key:
+          type: string
+          maxLength: 512
+        url:
+          type: string
+          format: uri

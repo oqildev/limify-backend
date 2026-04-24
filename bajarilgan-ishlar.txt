@@ -1,0 +1,227 @@
+======================== BAJARILGAN ISHLAR ========================
+Last Updated: 2025-11-30
+
+✅ TO'LIQ TUGATILGAN MODULLAR
+------------------------------------------------------------
+
+1. Infrastructure & Stack
+   ✅ Django/DRF + PostgreSQL + Redis + Celery
+   ✅ Docker Compose (dev, prod)
+   ✅ GitLab CI/CD pipeline
+   ✅ Custom User model (phone-based login)
+   ✅ JWT authentication (SimpleJWT)
+
+2. Auth & OTP (To'liq tayyor)
+   ✅ POST /v1/auth/signup/start - Ro'yxatdan o'tish (SMS OTP)
+   ✅ POST /v1/auth/signup/resend - OTP qayta yuborish
+   ✅ POST /v1/auth/signup/verify - OTP tasdiqlash
+   ✅ POST /v1/auth/login - Kirish
+   ✅ POST /v1/auth/token/refresh - Token yangilash
+   ✅ POST /v1/auth/token/logout - Chiqish
+   ✅ Rate limiting (throttling)
+   ✅ Error kodlari (AUTH_INVALID_OTP, AUTH_OTP_EXPIRED, va h.k.)
+
+3. Onboarding Flow (To'liq tayyor)
+   ✅ GET /v1/onboarding/status - Onboarding holati
+   ✅ GET /v1/onboarding/steps - Qadamlar ro'yxati
+   
+   Student:
+   ✅ PATCH /v1/students/onboarding/profile - Profil to'ldirish
+   ✅ POST /v1/students/onboarding/complete - Tugatish
+   
+   Tutor:
+   ✅ PATCH /v1/tutors/onboarding/profile-basic - Asosiy ma'lumotlar
+   ✅ PATCH /v1/tutors/onboarding/qualification - Malaka
+   ✅ POST /v1/tutors/onboarding/submit - Arizani topshirish
+   ✅ Verification statuslari (pending/approved/rejected)
+
+4. Profiles & Management (To'liq tayyor)
+   Student:
+   ✅ GET /v1/students/me - Profil ma'lumotlari
+   ✅ GET /v1/students/me/bookings/summary - Bronlar xulosasi
+   ✅ GET /v1/students/me/lessons - Darslar ro'yxati
+   ✅ GET /v1/students/me/lessons/history - Darslar tarixi
+   ✅ GET /v1/students/me/schedule/export - Jadval eksport
+   
+   Tutor:
+   ✅ GET /v1/tutors/me - Profil
+   ✅ GET /v1/tutors/me/profile-screen - To'liq profil sahifasi
+   ✅ PUT /v1/tutors/me/avatar - Avatar yangilash
+   ✅ PUT /v1/tutors/me/video-intro - Video tanishuv
+   ✅ GET/POST /v1/tutors/me/subjects - Fanlar va narxlar
+   ✅ DELETE /v1/tutors/me/subjects/{id} - Fanni o'chirish
+   ✅ PATCH /v1/tutors/me/subjects/{id}/price - Narx yangilash
+   ✅ GET/PUT /v1/tutors/me/teaching-tags - O'qitish teglari
+
+5. Catalog (To'liq tayyor)
+   ✅ GET/POST /v1/subjects - Fanlar CRUD
+   ✅ GET/PUT/PATCH/DELETE /v1/subjects/{id}
+   ✅ GET/POST /v1/tags - Teglar CRUD
+   ✅ GET/PUT/PATCH/DELETE /v1/tags/{id}
+
+6. Tutor Availability (To'liq tayyor)
+   ✅ GET/PUT /v1/tutors/me/availability/template - Haftalik jadval
+   ✅ POST/DELETE /v1/tutors/me/availability/exceptions - Istisno kunlar
+   ✅ GET /v1/tutors/me/availability/slots - Slotlarni ko'rish
+   ✅ GET /v1/tutors/{id}/availability - Public slots (studentlar uchun)
+   ✅ GET/PUT/PATCH /v1/tutors/me/quick-settings - Tezkor sozlamalar
+   ✅ GET/POST /v1/tutors/me/time-off - Dam olish kunlari
+   ✅ DELETE /v1/tutors/me/time-off/{id}
+   ✅ Timezone-aware (ZoneInfo)
+   ✅ Optimistic versioning (conflict resolution)
+
+7. Booking System (To'liq tayyor)
+   ✅ POST /v1/bookings - Bron qilish (idempotency support)
+   ✅ GET /v1/tutors/me/bookings - O'qituvchi bronlari (cursor pagination)
+   ✅ POST /v1/tutor/booking-requests/{id}/accept - Qabul qilish
+   ✅ POST /v1/tutor/booking-requests/{id}/reject - Rad etish
+   ✅ GET /v1/bookings/{id} - Tafsilotlar
+   ✅ POST /v1/bookings/{id}/confirm - Tasdiqlash
+   ✅ POST /v1/bookings/{id}/cancel - Bekor qilish (refund logic)
+   ✅ POST /v1/bookings/{id}/reschedule - Vaqtni o'zgartirish
+   ✅ GET /v1/bookings/{id}/ics - ICS kalendar fayl
+   ✅ GET /v1/bookings/{id}/receipt - Chek/kvitansiya
+   ✅ Conflict checking (tutor/student overlap)
+   ✅ Advance time validation (min/max)
+   ✅ Trial lesson limit (1 per tutor-student pair)
+   ✅ Status management (requested → pending_payment → confirmed → completed)
+   ✅ GET /v1/tutors/me/stats - KPI statistikasi
+   ✅ GET /v1/tutors/me/schedule-performance - Tahlil
+   ✅ Export functionality (CSV/PDF)
+
+8. Payments (To'liq tayyor)
+   ✅ POST /v1/payments/intent - To'lov boshlash
+   ✅ POST /v1/payments/webhook - Provider webhook
+   ✅ GET /v1/payments/status/{id} - To'lov holati
+   ✅ Platform fee calculation
+   ✅ Payment provider abstraction (adapter pattern)
+   ✅ Idempotency support
+   ✅ Transaction safety
+
+9. Tutor Search & Discovery (To'liq tayyor)
+   ✅ GET /v1/tutors - Qidiruv va filtr
+   ✅ GET /v1/tutors/{id} - Public profil
+   ✅ GET /v1/tutors/{id}/reviews/summary - Sharh xulosasi
+   ✅ GET /v1/tutors/{id}/reviews - Sharhlar ro'yxati
+   ✅ Subject, tag, language filtering
+   ✅ Price range filtering
+
+10. Lesson Management (To'liq tayyor)
+    ✅ GET /v1/lessons/{id}/join-url - Darsga kirish havolasi
+    ✅ POST /v1/lessons/{id}/join - Darsga kirish (token)
+    ✅ Time window validation (10 min before to 15 min after)
+    ✅ Room token generation
+
+11. Utilities & System
+    ✅ GET /v1/healthz - Health check
+    ✅ GET /v1/integrations/health/sms - SMS integration health
+    ✅ POST /v1/uploads/presign - S3 presigned URL
+    ✅ AuditLog system
+    ✅ OpenAPI schema & Swagger UI
+
+⚠️ QISMAN TAYYOR / TO'LDIRILISHI KERAK
+------------------------------------------------------------
+
+1. Messaging (Chat)
+   ⚠️ Faqat attachment presign mavjud
+   ❌ Real-time chat API yo'q (Socket.io/NestJS integratsiya kutilmoqda)
+   ❌ Conversation list endpoint yo'q
+   ❌ Message CRUD yo'q
+   ❌ Read receipts yo'q
+
+2. Reviews
+   ⚠️ Model va signals mavjud
+   ❌ API endpoints hali yo'q:
+      - POST /v1/reviews
+      - GET /v1/reviews/{id}
+      - Moderation endpoints
+
+3. Notifications
+   ⚠️ Health check endpointi bor
+   ❌ Real SMS sending logic ko'rinmayapti
+   ❌ Email notification templates
+   ❌ Push notification (FCM/APNs)
+   ❌ In-app notification API
+
+4. Video Lesson Integration
+   ⚠️ Join URL va token generation mavjud (placeholder)
+   ❌ Agora Flexible Classroom SDK integratsiyasi qilinmagan
+   ❌ Room creation va management
+   ❌ Recording functionality
+
+5. Admin Panel
+   ⚠️ Ba'zi admin endpoints mavjud:
+      ✅ GET/PATCH /v1/admin/tutors
+      ✅ KYC document management
+   ❌ To'liq admin dashboard API
+   ❌ Dispute/Support ticket system
+   ❌ Payout management UI
+   ❌ Analytics dashboards
+
+❌ HALI QILINMAGAN
+------------------------------------------------------------
+
+1. Advanced Features
+   ❌ Guruh darslari (group lessons)
+   ❌ Paket sotuv (lesson packages)
+   ❌ Abonement (subscriptions)
+   ❌ Referal dastur
+   ❌ Gamification (badges, achievements)
+
+2. Integrations
+   ❌ Google/Apple Calendar sync
+   ❌ Zoom/Meet integration (alternative video)
+   ❌ Advanced payment providers (Click/Payme)
+   ❌ International payment gateways
+
+3. Performance & Optimization
+   ❌ Typesense/Elasticsearch integration
+   ❌ Advanced caching strategy
+   ❌ CDN setup
+   ❌ Load balancing
+
+4. Observability
+   ❌ Sentry integration
+   ❌ ELK/Prometheus/Grafana
+   ❌ Advanced monitoring dashboards
+
+5. Testing
+   ❌ Comprehensive unit tests
+   ❌ Integration tests
+   ❌ E2E test suite
+   ❌ Load testing
+
+KEYINGI QADAMLAR (Prioritet tartibida)
+------------------------------------------------------------
+
+1. ✅ TAYYOR - Backend asosiy funksionallari to'liq
+2. 📍 JORIY - Video integratsiya (Agora Flexible Classroom)
+3. 📍 JORIY - Real-time chat (NestJS + Socket.io)
+4. 🔜 KEYINGI - Reviews API endpoints
+5. 🔜 KEYINGI - Notifications (SMS/Email/Push)
+6. 🔜 KEYINGI - Admin Panel to'ldirilishi
+7. 🔜 KEYINGI - Testing va QA
+8. 🔜 KEYINGI - Production deployment
+
+MUHIM ESLATMALAR
+------------------------------------------------------------
+
+✅ Core MVP funksionali TAYYOR:
+   - Auth va onboarding to'liq ishlaydi
+   - Student va Tutor profillari to'liq
+   - Booking flow to'liq (request → payment → confirm → complete)
+   - Availability management production-ready
+   - Payment flow abstraction tayyor
+   - Idempotency va transactionlar qo'llab-quvvatlanadi
+
+⚠️ Video integratsiya:
+   - Hozirgi kod Jitsi placeholder ishlatadi
+   - Agora Flexible Classroom SDK ga o'tish kerak
+   - Join URL va token generation logikasi bor, faqat Agora API bilan 
+     almashtirish kerak
+
+📝 Texnik qarz:
+   - Test coverage past
+   - Documentation cheklangan
+   - Monitoring basic holatda
+   - Real-time chat NestJS'da yozilishi kerak

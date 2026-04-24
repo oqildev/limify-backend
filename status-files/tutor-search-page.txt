@@ -1,0 +1,206 @@
+Backend Brief — Student “Find Teachers” page (MVP)
+Maqsad
+
+Studentlar ustozlarni qidirish va filtrlashi uchun yagona REST endpoint. UI’dagi dropdownlar/qarichlar bilan 1:1 mos bo‘ladi: Subject, Price Range, Rating, Availability (“Available today”, “This Week”, “Online now”), Search bar, Sort, Pagination. (MVP talablarida qidiruv/filtr/sort bor. )
+
+Endpointlar
+
+GET /v1/tutors — asosiy qidiruv & filtr (public, AllowAny)
+
+Bu endpoint MVP TZ’dagi “tutor list/search” kontraktiga mos. Parametrlar quyida.
+
+(Agar xohlasak, /v1/tutors/search alias ham qo‘yish mumkin — Student dashboard spetsifikatsiyasida shu nom ishlatilgan. Ikkalasi bitta handlerga tushadi.)
+
+GET /v1/tutors/{id} — karta/previewsiz to‘liq profil modal uchun (public).
+
+(Ixtiyoriy) GET /v1/students/me/favorites, POST/DELETE /v1/students/me/favorites/{tutorId} — yurakcha (favorite) tugmasi uchun. (Student dashboard oqimida bor.)
+
+Query parametrlari (GET /v1/tutors)
+
+Barchasi optional; yo‘qlari inobatga olinmaydi.
+
+q — matnli qidiruv (ism, bio, subjects, tags; ILIKE).
+
+subject — slug yoki id (UI: “Subject” dropdown).
+
+level — (CEFR/Generic3/…) — agar mavjud bo‘lsa.
+
+lang — en, ru, uz, … (tutor tillari).
+
+priceMin, priceMax — so‘m (minor units emas, UI sonini to‘g‘ri parse qilamiz; DB’da hourlyPriceMinor).
+
+ratingMin — 3|4|5 (UI diapazonlari bilan mos: “3+ stars”, “4+ stars”, “5 stars”).
+
+availableAt — ISO datetime yoki shortcut: today | this_week | online_now
+
+today: foydalanuvchi TZ’iga ko‘ra bugungi kun uchun kamida bitta bo‘sh sloti bor tutorlar.
+
+this_week: joriy hafta ichida bo‘sh sloti borlar.
+
+online_now: lastSeenAt >= now()-5m bo‘lgan tutorlar (presence maydoni bo‘lsa; yo‘q bo‘lsa skip) — real-timega keyin NestJS bilan ulanadi. (Realtime planimizga mos. )
+
+sort — relevance | rating | price_low | price_high (default: relevance).
+
+cursor, limit (≤50) — cursor pagination.
+
+Eslatma: Availability tekshiruvi uchun tutor weekly template + exceptions + mavjud bookinglarni inobatga olib slot generatsiyasi kerak (server UTC → foydalanuvchi TZ). Shu qism MVP availability API’lariga tayangan holda bajariladi.
+
+Response (200) — JSON (camelCase)
+{
+  "items": [
+    {
+      "id": "uuid",
+      "fullName": "Aziza Karimova",
+      "subjects": ["english", "ielts"],
+      "headline": "English & IELTS",
+      "hourlyRateUzs": 50000,
+      "rating": 4.9,
+      "reviewsCount": 89,
+      "studentsCount": 89,
+      "lessonsCount": 1200,
+      "languages": ["en","uz"],
+      "levels": ["A2","B1","B2"],
+      "isVerified": true,
+      "isOnline": true,
+      "availabilitySummary": {
+        "today": true,
+        "nextSlotUtc": "2025-09-05T09:00:00Z"
+      },
+      "badges": ["verified"],
+      "media": {
+        "avatarUrl": "https://…/avatar.jpg",
+        "introVideoUrl": null
+      }
+    }
+  ],
+  "cursor": {
+    "next": "eyJpZCI6ICJhYi0xMjMifQ==",
+    "hasMore": true
+  },
+  "facets": {
+    "priceRanges": [
+      { "key": "10000-30000", "count": 120 },
+      { "key": "30000-60000", "count": 86 },
+      { "key": "60000+", "count": 19 }
+    ],
+    "ratings": [
+      { "key": "3_plus", "count": 210 },
+      { "key": "4_plus", "count": 150 },
+      { "key": "5", "count": 40 }
+    ],
+    "availability": [
+      { "key": "today", "count": 75 },
+      { "key": "this_week", "count": 190 },
+      { "key": "online_now", "count": 33 }
+    ]
+  }
+}
+
+
+Karta maydonlari UI’dagi ko‘rinish bilan mos: narx, rating, reviewsCount, isVerified, availability badges, “Book Lesson/Message” uchun zarur identifikatorlar. (Profil/kalendar ma’lumotlari modelimizdan keladi. )
+
+facets UI filter count’larini ko‘rsatish uchun (opsional, ammo foydali).
+
+Qidiruv & Filtrlash implementatsiyasi (DRF selector/service)
+
+Matnli qidiruv (q): ILIKE bo‘yicha full_name, bio, subjects.name/slug, tags.name/slug (JOIN + indeks). MVP’da Postgres indekslari yetarli. (Keyinchalik Typesense/Elastic).
+
+Narx: hourlyPriceMinor ustida BETWEEN. (UI’dan so‘m ko‘rinishida keladi → 100 minorga konvert qilamiz.)
+
+Rating: AVG(review.rating) denormalizatsiya qilib TutorProfile.ratingga yozib boriladi (reviews modulida aggregat yangilanadi).
+
+Availability (today/this_week):
+
+Tutorning weeklyTemplate + exceptions ni o‘qiymiz.
+
+Server UTCda slotlarni generatsiya qilamiz (slotMinutes=30/60 konfiguratsiya).
+
+Mavjud bookinglar bilan overlapni chiqarib tashlaymiz. (Booking moduli double-book’ni oldini oladi.)
+
+Online now: lastSeenAt (tutor devices jadvali yoki sessions) ≥ now()-5m. Agar yo‘q bo‘lsa, flagni false deb qaytarish (feature-flag).
+
+Sort
+
+relevance (default): matnli qidiruv bo‘lsa — simple rank (name match > subject/tag match > bio); bo‘lmasa rating DESC, reviewsCount DESC.
+
+rating: rating DESC, reviewsCount DESC.
+
+price_low: hourlyPriceMinor ASC.
+
+price_high: hourlyPriceMinor DESC.
+(MVP talablaridagi sortlar. )
+
+Pagination
+
+Cursor (stable order): ORDER BY id (ULID/UUID + created_at indeks). Limit max 50.
+
+Xavfsizlik, Rate limit, Keş
+
+Public listing — AllowAny, lekin rate limit 120 rpm (public).
+
+CORS: frontend domenga ruxsat.
+
+Keş: 30s-60s (q + filtr kombinatsiyasi bo‘yicha) — Redis.
+
+Validatsiya & Xatoliklar
+
+Noto‘g‘ri priceMin/Max → 400 (fields).
+
+availableAt noto‘g‘ri format → 400.
+
+Global RFC7807 formatida javob qaytarish.
+
+Indekslar (DB)
+
+TutorProfile(hourlyPriceMinor), TutorProfile(rating).
+
+LOWER(User.full_name), subjects.slug, tags.slug (GIN/btree). (Qidiruv bo‘limi uchun indekslash. )
+
+Misol so‘rovlar
+
+UI default (hamma tutorlar)
+
+GET /v1/tutors?cursor=&limit=20
+
+
+English + 30k–60k + 4+ yulduz + bugun bo‘sh
+
+GET /v1/tutors?subject=english&priceMin=30000&priceMax=60000&ratingMin=4&availableAt=today&sort=relevance&limit=20
+
+
+Qidiruv (matn) + arzonidan
+
+GET /v1/tutors?q=ielts%20kids&sort=price_low&limit=20
+
+
+Online hozir
+
+GET /v1/tutors?availableAt=online_now
+
+Tutor Card’da kerak bo‘ladigan maydonlar (UI mosligi)
+
+fullName, subjects[] (headline’da ko‘rinadi), hourlyRateUzs (50-min lesson belgisi UI’da text), rating, reviewsCount, studentsCount, lessonsCount, isVerified, isOnline, availabilitySummary.today|nextSlotUtc, media.avatarUrl. (Profil/lesson/availability modellari bilan mos. )
+
+Test chek-list (Copilot uchun unit/integration)
+
+ q bo‘yicha name/bio/subject/tag’da topadi (case-insensitive).
+
+ priceMin/Max inclusive ishlaydi; sort price_low/high to‘g‘ri.
+
+ ratingMin filtrida 3+, 4+, 5 to‘g‘ri.
+
+ availableAt=today/this_week slot generator booking overlaplarni chiqaradi.
+
+ availableAt=online_now 5 daqiqalik oynada ishlaydi.
+
+ Cursor pagination — hasMore/next to‘g‘ri.
+
+ RFC7807 error’lar.
+
+ Throttle 120 rpm public.
+
+Izohlar (MVP sinxronlash)
+
+Availability logikasi mavjud endpointlar bilan uyg‘un: tutorlar jadvali/istisnolari va public slot ko‘rish API’lari bor. Qidiruv “today/this_week” uchun shu slotlardan foydalanadi.
+
+Student oqimi: search → tutor profile → slot → booking → payment. (Roadmap’dagi mantiq bilan mos. )

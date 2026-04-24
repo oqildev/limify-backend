@@ -1,0 +1,270 @@
+1) Gaps (UI → API bo‘yicha yetishmayotganlar)
+Header / Profil
+
+location.city/country: bo‘sh. (UI’da shahar va mamlakat ko‘rinadi.)
+
+languages[].proficiency: bo‘sh (native|fluent|advanced|intermediate|basic shart).
+
+badges[]: bo‘sh. (UI’da odatda ["verified"] yoki yangi bo‘lsa ["new"] chiqadi.)
+
+(opsional) responseTimeMinutes: UI ko‘rsatishi mumkin bo‘lgan metrikaning joyi bor; agar bor bo‘lsa qo‘shamiz.
+
+(opsional) availabilitySummary.today yoki isOnline dinamik — sizda isOnline=false. Presence ishlayotgan bo‘lsa mayli, lekin tezroq test uchun online seed qilish mumkin.
+
+Pricing / Packages / Subjects
+
+OK: subject-aware pricing, FLOOR rounding, packages to‘g‘ri.
+
+(opsional) package subject switch: UI’da subject o‘zgarsa paketlar ham shu subjectga mos bo‘lishi kerak — sizda hozir default english bo‘yicha kelyapti, bu to‘g‘ri. Query ?subject=ielts qo‘yilganda ham hisoblanishiga tayyor bo‘lsin.
+
+Teaching levels / Exam prep
+
+teachingLevels: bor (A2, B1, B2, C1) — OK.
+
+examPrep: bo‘sh. (UI’da IELTS/DTM/SAT kabi taglar ko‘rinadi; kamida ["IELTS"] qo‘shgan ma’qul.)
+
+Education / Certifications
+
+education[]: bo‘sh. (UI’da kamida 1–2 ta o‘qish yozuvi bo‘ladi: degree, orgName, period {fromYear,toYear}, verification.)
+
+certifications[].issuer/year: issuer bo‘sh, year null. (UI’da to‘liq ko‘rinishi kerak; kamida issuer: "Cambridge" va year: 2021 kabi.)
+
+Media / Resources
+
+media.introVideo.thumbUrl: null. (UI’da preview/thumbnail ko‘rinadi — URL qo‘ying.)
+
+resources.items: bo‘sh. (UI’da “Teaching materials / samples” bo‘lishi mumkin; kamida 1–2 ta mock fayl qo‘shib turamiz.)
+
+Reviews
+
+reviews/summary: hammasi 0 — OK (seed yo‘q).
+
+reviews list: bo‘sh. (UI’da kartalar ko‘rinishi uchun kamida 2–3 ta real review kerak.)
+
+List item format: siz allaqachon student, subject, totalLessonsWithTutor, helpfulCount, tutorReply, createdAt qo‘shgansiz — yaxshi. Seed buni to‘ldiradi.
+
+Stats
+
+stats: hammasi 0 — bu seeddan keyin avtomatik yaxshilanadi (lessonsCount, studentsCount, ratingAvg).
+
+yearsExperience: 5 — OK.
+
+2) Copilotga aniq ko‘rsatmalar (patch-ready)
+
+Header/Location/Languages
+
+tutors/6 profilini quyidagicha to‘ldirishga tayyor bo‘ling:
+
+location.city="Toshkent", location.country="O‘zbekiston".
+
+languages uchun proficiency ni to‘ldiring:
+
+uz → native, en → advanced.
+
+badges: agar isVerified=true bo‘lsa ["verified"]. Hozircha isVerified=false, lekin seedda true qilamiz → badges=["verified"].
+
+Exam prep
+
+examPrep ga kamida ["IELTS"] qo‘shing.
+
+Education / Certifications
+
+education[] da kamida 1–2 yozuv:
+
+{ "degree":"Bakalavr — Ingliz filologiyasi", "orgName":"Toshkent Davlat Universiteti", "period":{"fromYear":2016,"toYear":2020}, "verification":"verified" }
+
+
+certifications[0] ni to‘ldiring:
+issuer:"Cambridge", year:2021.
+
+Media
+
+media.introVideo.thumbUrl ga ishlaydigan tasvir: https://cdn.example.com/videos/demo-intro.jpg.
+
+Resources (public preview)
+
+tutors/6/resources.items ga kamida 2 ta element qo‘shadigan seed yozing:
+
+{ "id":"res_pdf", "title":"General English Starter Pack", "type":"pdf", "size":524288, "downloadUrl":"https://cdn.example.com/res/ge-starter.pdf" },
+{ "id":"res_video", "title":"IELTS Speaking Sample", "type":"video", "streamUrl":"https://cdn.example.com/res/ielts-speaking.m3u8" }
+
+
+Reviews seed (rating histogram va list uchun)
+
+2–3 ta review kiriting (student profillari ham seed qilinadi). Format (siz tomondagi serializerga mos):
+
+rating: 5, 4, 5 kabi;
+
+subject: "english" yoki "ielts";
+
+comment: 1–2 jumla;
+
+createdAt: hozirgi sanaga yaqin ISO8601;
+
+tutorReply: 1 ta reviewga javob qo‘ying;
+
+helpfulCount: bittasiga 3–5 ta “like” qo‘shib bering (ReviewHelpful bo‘lsa).
+
+Booking seed (status "COMPLETED"|"CONFIRMED") bilan birga qo‘ying — totalLessonsWithTutor va stats.lessonsCount/studentsCount to‘g‘ri chiqishi uchun.
+
+Stats denormalization
+
+Seed tugagach signals/cron orqali:
+
+ratingAvg, reviewsCount → reviewsdan;
+
+lessonsCount, studentsCount → bookingsdan;
+
+Keyin tutors/6 cacheni invalidate qiling (tutor_profile:6), reviews_summary:6 ni ham.
+
+3) Seed rejasi (tezkor)
+
+Tutor (siz bergan loginlar bilan):
+phone: +998900000001
+password: coder777999
+
+A) Tutor profilini to‘ldirish
+
+# pseudo / management command (qisqa)
+t = Tutor.objects.get(pk=6)
+t.full_name = "Tutor Demo"
+t.is_verified = True
+t.location_city = "Toshkent"
+t.location_country = "O‘zbekiston"
+t.years_experience = 5
+t.save()
+
+t.languages.set([
+  Language(code="uz", label="O‘zbek", proficiency="native"),
+  Language(code="en", label="Ingliz", proficiency="advanced"),
+])
+# subjects (already present): english(60000), ielts(90000) – leave as-is
+
+
+B) Exam prep / Education / Certs / Media
+
+t.exam_prep = ["IELTS"]
+t.education = [
+  {"degree":"Bakalavr — Ingliz filologiyasi","orgName":"Toshkent Davlat Universiteti","period":{"fromYear":2016,"toYear":2020},"verification":"verified"}
+]
+t.certifications = [
+  {"title":"TESOL Certificate","issuer":"Cambridge","year":2021,"verification":"verified"}
+]
+t.media = {"introVideo":{"url": t.media["introVideo"]["url"], "durationSec":90, "thumbUrl":"https://cdn.example.com/videos/demo-intro.jpg"}}
+t.save()
+
+
+C) Resources
+
+TutorResource.objects.bulk_create([
+  TutorResource(tutor=t, title="General English Starter Pack", type="pdf", size=524288,
+                download_url="https://cdn.example.com/res/ge-starter.pdf"),
+  TutorResource(tutor=t, title="IELTS Speaking Sample", type="video",
+                stream_url="https://cdn.example.com/res/ielts-speaking.m3u8"),
+])
+
+
+D) Students, Bookings, Reviews
+
+# 2 nafar student
+s1 = Student.objects.create(phone="+998900000010", name="Malika T.")
+s2 = Student.objects.create(phone="+998900000011", name="Jahongir R.")
+
+# Bookings (lessonsCount va totalLessonsWithTutor chiqishi uchun)
+Booking.objects.bulk_create([
+  Booking(tutor=t, student=s1, subject_slug="english", status="COMPLETED"),
+  Booking(tutor=t, student=s1, subject_slug="english", status="COMPLETED"),
+  Booking(tutor=t, student=s2, subject_slug="ielts",   status="CONFIRMED"),
+])
+
+# Reviews (created_at yaqinda, biri reply bilan)
+r1 = Review.objects.create(tutor=t, student=s1, subject_slug="english",
+                           rating=5, comment="Ajoyib tushuntiradi.", created_at=timezone.now())
+r2 = Review.objects.create(tutor=t, student=s2, subject_slug="ielts",
+                           rating=4, comment="IELTS speaking bo‘yicha foydali maslahatlarga boy.", created_at=timezone.now())
+
+# Tutor reply (agar fieldlar bor bo‘lsa)
+r2.reply_text = "Rahmat! Keyingi darsda Part 2 ni chuqurlashtiramiz."
+r2.reply_at = timezone.now()
+r2.save()
+
+# Helpful (agar model bor bo‘lsa)
+ReviewHelpful.objects.bulk_create([
+  ReviewHelpful(review=r1, user_id=s2.id),
+  ReviewHelpful(review=r1, user_id=s1.id),
+  ReviewHelpful(review=r2, user_id=s1.id),
+])
+
+
+E) Denormalizatsiya / kesh
+
+# stats va summary’ni yangilash (sizda selectors bor):
+recompute_tutor_stats(t.id)          # lessonsCount/studentsCount
+cache.delete(f"tutor_profile:{t.id}")
+cache.delete(f"reviews_summary:{t.id}")
+
+4) Kutiladigan natija (API ko‘rinishi)
+
+GET /v1/tutors/6:
+
+location.city="Toshkent", country="O‘zbekiston".
+
+languages proficiency to‘liq.
+
+badges=["verified"].
+
+examPrep=["IELTS"].
+
+education[0] to‘liq to‘lgan.
+
+certifications[0].issuer="Cambridge", year=2021.
+
+media.introVideo.thumbUrl not null.
+
+stats.ratingAvg≈4.5..5.0, reviewsCount=2, lessonsCount=3, studentsCount=2.
+
+GET /v1/tutors/6/reviews/summary:
+
+avg≈4.5..5.0, total=2, counts 1–5 kalitlari to‘g‘ri taqsim.
+
+GET /v1/tutors/6/reviews?limit=10:
+
+2 ta item — biri english, biri ielts,
+
+totalLessonsWithTutor mos ravishda 2 (Malika) va 1 (Jahongir),
+
+helpfulCount >0,
+
+bitta tutorReply bor.
+
+GET /v1/tutors/6/resources:
+
+2 ta item (pdf/video) qaytadi.
+
+5) Qisqa “Copilot prompt” (paste-ready)
+
+Task: Enrich Tutor #6 public profile to fully match Tutor Details UI.
+Do:
+
+Set location.city="Toshkent", location.country="O‘zbekiston".
+
+Set languages: uz→native, en→advanced.
+
+Set isVerified=true, badges=["verified"].
+
+Add examPrep=["IELTS"].
+
+Add education[0] with degree/orgName/period/verification (see spec).
+
+Fix certifications[0]: issuer="Cambridge", year=2021, verification="verified".
+
+Set media.introVideo.thumbUrl to a valid CDN image.
+
+Seed resources with one PDF and one video (public preview).
+
+Seed two students, three bookings (COMPLETED/CONFIRMED) so lessonsCount/studentsCount update.
+
+Seed two reviews (5★, 4★), one tutor reply, some helpful votes.
+
+Recompute stats and invalidate caches: tutor_profile:{id}, reviews_summary:{id}.
+Credentials: Tutor login +998900000001 / coder777999.

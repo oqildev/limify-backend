@@ -1,0 +1,19 @@
+Django==5.1.5
+djangorestframework==3.15.2
+django-environ==0.11.2          # .env konfiguratsiya uchun
+psycopg[binary]==3.2.3          # PostgreSQL drayver
+gunicorn==23.0.0                # Production server uchun
+whitenoise==6.8.2               # Static fayllar
+celery==5.4.0                   # Asinxron tasklar
+redis==5.0.8                    # Celery broker/back-end
+django-cors-headers==4.4.0      # Frontend bilan API integratsiya
+Pillow==11.0.0                  # Rasmlar bilan ishlash
+djangorestframework-simplejwt==5.4.0  # JWT autentifikatsiya
+boto3==1.35.30                  # AWS S3 (media fayllar uchun)
+django-storages==1.14.4         # AWS S3 integratsiya
+drf-spectacular==0.27.1         # OpenAPI schema va Swagger UI
+python-dotenv==1.0.1            # .env fayllarni o'qish
+phonenumbers==8.13.45           # Telefon raqam validatsiyasi
+django-redis==5.4.0             # Redis cache integratsiyasi
+requests>=2.31.0
+dj-database-url==2.2.0

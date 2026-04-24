@@ -1,0 +1,222 @@
+{
+	"info": {
+		"name": "Limify - Group Courses (v1)",
+		"description": "Postman collection generated from GROUP_COURSES_API_EXAMPLES.md.\n\nVariables expected (use Environment or Collection variables):\n- limify_url (should include trailing /v1/), e.g. http://localhost:8000/v1/\n- limify_access_token (Bearer JWT)\n\nAll requests use: Authorization: Bearer {{limify_access_token}}",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{limify_access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8000/v1/" },
+		{ "key": "limify_access_token", "value": "" },
+		{ "key": "course_id", "value": "550e8400-e29b-41d4-a716-446655440000" },
+		{
+			"key": "subscription_id",
+			"value": "770e8400-e29b-41d4-a716-446655440002"
+		},
+		{ "key": "session_id", "value": "660e8400-e29b-41d4-a716-446655440001" },
+		{
+			"key": "room_uuid",
+			"value": "group_9a6b0c2e-3d8c-4a2a-8e2b-19c1c1a2b3c4_1"
+		}
+	],
+	"item": [
+		{
+			"name": "Tutor",
+			"item": [
+				{
+					"name": "Create Course (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"title\": \"Advanced English Conversation\",\n\t\"description\": \"Learn advanced English conversation skills with native speakers\",\n\t\"subjectSlug\": \"english\",\n\t\"levels\": [\"intermediate\", \"advanced\"],\n\t\"durationMonths\": 3,\n\t\"lessonsPerWeek\": 2,\n\t\"lessonDurationMinutes\": 60,\n\t\"maxStudents\": 10,\n\t\"minStudents\": 2,\n\t\"monthlyPriceUzs\": 200000,\n\t\"startDate\": \"2025-01-15\",\n\t\"enrollmentStart\": \"2025-01-01T00:00:00Z\",\n\t\"enrollmentEnd\": \"2025-01-10T23:59:59Z\",\n\t\"coverImageUrl\": \"https://example.com/course-cover.jpg\",\n\t\"schedules\": [\n\t\t{\n\t\t\t\"weekday\": 1,\n\t\t\t\"startTime\": \"10:00\"\n\t\t},\n\t\t{\n\t\t\t\"weekday\": 3,\n\t\t\t\"startTime\": \"10:00\"\n\t\t}\n\t]\n}"
+						}
+					}
+				},
+				{
+					"name": "List Tutor Courses",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/courses?status=published&limit=10"
+					}
+				},
+				{
+					"name": "Get Course Detail (Tutor)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}"
+					}
+				},
+				{
+					"name": "Update Course (Tutor)",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"title\": \"Advanced English Conversation - Updated\",\n\t\"description\": \"Updated description\",\n\t\"levels\": [\"beginner\", \"intermediate\", \"advanced\"],\n\t\"maxStudents\": 15,\n\t\"startDate\": \"2025-01-20\",\n\t\"enrollmentStart\": \"2025-01-05T00:00:00Z\",\n\t\"enrollmentEnd\": \"2025-01-15T23:59:59Z\",\n\t\"coverImageUrl\": \"https://example.com/new-cover.jpg\",\n\t\"status\": \"published\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Publish Course (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses/{{course_id}}/publish",
+						"body": { "mode": "raw", "raw": "{}" }
+					}
+				},
+				{
+					"name": "List Tutor Sessions",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/sessions?status=scheduled&from=2025-01-15T00:00:00Z"
+					}
+				}
+			]
+		},
+		{
+			"name": "Public",
+			"item": [
+				{
+					"name": "Public Courses List",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}courses?subject=english&limit=10"
+					}
+				},
+				{
+					"name": "Public Course Detail",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}courses/{{course_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Subscriptions (Student)",
+			"item": [
+				{
+					"name": "Subscribe to Course",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}subscriptions/subscribe",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"courseId\": \"{{course_id}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "My Subscriptions",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}subscriptions?status=active"
+					}
+				},
+				{
+					"name": "Subscription Detail",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}"
+					}
+				},
+				{
+					"name": "Cancel Subscription",
+					"request": {
+						"method": "DELETE",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}subscriptions/{{subscription_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"reason\": \"No longer interested\",\n\t\"immediate\": false\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Sessions",
+			"item": [
+				{
+					"name": "Course Sessions",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}courses/{{course_id}}/sessions?status=scheduled"
+					}
+				},
+				{
+					"name": "Start Session (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}sessions/{{session_id}}/start",
+						"body": { "mode": "raw", "raw": "{}" }
+					}
+				},
+				{
+					"name": "End Session (Tutor)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}sessions/{{session_id}}/end",
+						"body": { "mode": "raw", "raw": "{}" }
+					}
+				}
+			]
+		},
+		{
+			"name": "Agora",
+			"item": [
+				{
+					"name": "Join Classroom (Agora)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}agora/classrooms/{{room_uuid}}/join",
+						"body": { "mode": "raw", "raw": "{}" }
+					}
+				},
+				{
+					"name": "Join Event (Agora)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}agora/classrooms/{{room_uuid}}/events",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"type\": \"join\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Leave Event (Agora)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}agora/classrooms/{{room_uuid}}/events",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"type\": \"leave\"\n}"
+						}
+					}
+				}
+			]
+		}
+	]
+}

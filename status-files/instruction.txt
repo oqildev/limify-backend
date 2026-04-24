@@ -1,0 +1,164 @@
+Limify Backend — S3 + CloudFront (cdn.limify.uz) o‘zgarishlar chek-listi
+1) ENV konfiguratsiyasi (yangi kalitlar)
+
+STORAGE_DRIVER=s3
+
+AWS_REGION=eu-north-1
+
+AWS_S3_BUCKET=limify-media
+
+AWS_S3_CUSTOM_DOMAIN=cdn.limify.uz ← barcha public URL shu domen bilan
+
+AWS_S3_USE_OAC=true ← Origin Access Control ishlatiladi
+
+AWS_SSE=SSE-S3 ← server-side encryption (AES-256)
+
+UPLOAD_MAX_SIZE_MB=200 (video/large files uchun limit)
+
+PRESIGNED_EXPIRES_SEC=600 (10 daqiqa; presigned PUT/GET link muddati)
+
+(ixtiyoriy) CLOUDFRONT_DISTRIBUTION_ID=E2XW66ZKTB0XJP (cache invalidation rejalashtirilsa kerak bo‘ladi)
+
+2) S3/OAC holati bilan moslashish
+
+Public ACLlardan foydalanmang: Bucket public-access block ON, ACL off (Bucket owner enforced).
+
+OAC orqali o‘qish: backend hech qachon public-read object qo‘ymaydi; public fayllar CloudFront orqali beriladi.
+
+Versioning ON: bor. Ob’ektlar yangilanganda URL cache muammolari bo‘lmasligi uchun fayl nomiga versiya/hash qo‘shish strategiyasini qo‘llang (qarang §7).
+
+3) CORS va domenlar
+
+S3 CORS: AllowedOrigins: https://limify.uz, https://app.limify.uz, https://cdn.limify.uz; AllowedMethods: GET, PUT, POST; AllowedHeaders: *.
+
+CloudFront: Viewer protocol → Redirect HTTP to HTTPS; Response Headers policy’da minimal CORS (agar kerak bo‘lsa) qaytarish.
+
+4) Fayl saqlash servisi (storage service) talablari
+
+Presigned upload oqimi majburiy:
+
+Client POST /uploads/presign → backend S3 uchun PUT presigned URL qaytaradi.
+
+Backend Content-Type, Content-Length cheklovlarini presigned’da talab qiladi.
+
+Javobda: { uploadUrl, key, publicUrl }, bu yerda publicUrl **https://cdn.limify.uz/{key}`
+ bo‘lishi shart.
+
+Hech qachon faylni backend orqali proxylab yuklamang; client to‘g‘ridan-to‘g‘ri S3ga PUT qiladi.
+
+Key nomlash konventsiyasi (deterministik va toza):
+
+avatars/{userId}/{hash}.{ext}
+
+intro-videos/{tutorId}/{hash}.{ext}
+
+chat/{conversationId}/{messageId}/{filename}
+
+kyc/{userId}/{docId}.{ext}
+
+invoices/{bookingId}.pdf
+
+MIME tekshiruv: rasm (image/* ≤ 5MB), video (≤ 200MB), pdf (≤ 10MB), va hok.
+
+Filename sanitization: ASCII-only yo‘l, bo‘shliq va maxsus belgilardan tozalash.
+
+5) API kontraktlarini yangilash
+
+Profil/Media:
+
+POST /v1/tutors/me/avatar va POST /v1/tutors/me/intro-video endi presign qaytaradi (immediate upload emas).
+
+Patch endpointlarida avatarUrl/introVideoUrl sifatida CDN URL saqlanadi.
+
+Chat fayllari: POST /v1/conversations/:id/attachments/presign → presigned + publicUrl (CDN).
+
+KYC hujjatlar: upload faqat presigned orqali; server tarafda faqat metadata saqlanadi.
+
+Invoices/Exports: GET linklar CDNga ishora qiladi; kerak bo‘lsa vaqtinchalik signed GET presigned ham qo‘llab (privat fayl).
+
+6) Xavfsizlik qatlamlari
+
+File validation: Content-Type, Content-Length, magic-bytes (header) tekshiruvi.
+
+Malware skan (keyin): uploaddan keyin async skrining (Celery task) uchun hook tayyorlab qo‘yish.
+
+Rate-limit: presign endpointlariga IP/Account bo‘yicha limit.
+
+Access modeli:
+
+Public: avatar, preview media, umumiy rasmlar (CDN orqali).
+
+Private: KYC, to‘lov hujjatlari, dars yozuvlari — GET presigned orqali beriladi.
+
+7) Cache & versiyalash strategiyasi
+
+Cache-Control ni ob’ektga yozish:
+
+Static (logo, ui assets): public, max-age=31536000, immutable
+
+User media (avatar/video): public, max-age=86400
+
+Private downloads: no-store (yoki presigned GET).
+
+URL cache buzish:
+
+Fayl o‘zgarsa — yangi key (hash) yarating; eski faylga tegmang (CloudFront invalidation talab qilinmaydi).
+
+Agar bir xil key majburan yangilansa — programmatik invalidation (optional): CLOUDFRONT_DISTRIBUTION_ID bo‘lsa, /avatars/{userId}/* kabi pathlarni invalidate qilish rejasini qo‘shing (asosan admin amallarida).
+
+8) Audit va logging
+
+Upload audit: kim, qachon, qaysi resurs uchun presign olgan — DBga yozib boring (minimal: userId, key, mime, size, ip).
+
+S3 access logs (optional) va CloudFront logs (optional) — hozir OFF; keyinchalik yoqish uchun joy qoldiring.
+
+Error observability: presign/put muvaffaqiyatsizliklari Sentry/Grafana metriclariga chiqsin.
+
+9) Narx/saqlash siyosati (lifecycle)
+
+Lifecycle rules:
+
+tmp/ yoki draft/ papkalardagi fayllarni 30 kunda o‘chirish.
+
+Katta videolarni 60 kundan so‘ng S3 Standard-IA ga ko‘chirish (keyingi bosqich).
+
+Versiyalanadigan papkalar uchun eski versiyalarni 90 kunda purga qilish siyosatini tayyorlash.
+
+10) Migratsiya va data tozalash
+
+Avvalgi yozilgan to‘g‘ridan-to‘g‘ri S3 URL lar (s3.amazonaws.com / bucket URL) mavjud bo‘lsa:
+
+Read-only qatlamda runtime re-write: s3://… → https://cdn.limify.uz/... (pattern bilan).
+
+Keyinchalik fon vazifa bilan DB’dagi URL’larni CDN formatga yangilash.
+
+Frontend/Email templatelaridagi static linklarni CDN domeniga o‘tkazing.
+
+11) Test rejasi
+
+Presign → PUT → GET (CDN) happy path (rasm/video/pdf).
+
+MIME/size reject ssenariylari (400/413).
+
+Private faylga presigned GET bilan kira olish.
+
+CloudFront cache: yangilangan avatar hash bilan darhol almashganini tekshirish.
+
+Multi-part upload (agar video >5MB) — SDK default bo‘lsa ham, presignga readiness.
+
+12) Rollout tartibi
+
+ENV kalitlarni qo‘shish (stage → prod).
+
+S3 CORS va bucket policy (OAC)ni tekshirish.
+
+Presign endpointlarini yoqish (parallel eski oqim ishlasa ham mayli).
+
+Frontendni yangi presign oqimiga ulash.
+
+CDN URL’lar bilan javoblarni berishni yoqish.
+
+Monitor: 4xx/5xx, o‘rtacha PUT/GET latensiya, S3 traffic/size.
+
+Qisqa xulosa Copilot uchun:
+Backendlik vazifa — faqat presigned uploadlar, CDN domenini barcha public URLlar uchun standart qilish, cache/versiya strategiyasini joriy etish, xavfsizlik va validatsiya qatlamlarini qo‘shish, va migratsiya/test bosqichlarini tartib bilan bajarish.

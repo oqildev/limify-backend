@@ -1,0 +1,572 @@
+{
+	"info": {
+		"name": "Limify — Chat",
+		"description": "Chat (Django) endpoints for conversations, messages, group chat, and attachment presign.\n\nTyping events are handled entirely via NestJS WebSocket — no REST endpoints.\n\nVariables (Collection or Environment):\n- baseUrl (e.g. http://localhost:8001)\n- accessToken (Bearer JWT)\n- loginPhone, loginPassword, deviceId (Auth helper)\n- conversationId (1:1, UUID)\n- messageId (1:1, int)\n- tutorId (int)\n- studentId (int)\n- courseId (group, UUID)\n- groupConversationId (UUID)\n- groupMessageId (UUID)\n- attachmentKey (S3 key string)\n\nNotes:\n- All endpoints require Authorization: Bearer <token> (except internal)\n- Cursor pagination uses ISO datetime string (createdAt of last item)\n- All request/response fields are camelCase",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8001" },
+		{ "key": "accessToken", "value": "" },
+		{ "key": "loginPhone", "value": "+998900000001" },
+		{ "key": "loginPassword", "value": "coder777999" },
+		{ "key": "deviceId", "value": "postman-chat-device-1" },
+		{
+			"key": "conversationId",
+			"value": "550e8400-e29b-41d4-a716-446655440000"
+		},
+		{ "key": "messageId", "value": "1" },
+		{ "key": "tutorId", "value": "12" },
+		{ "key": "studentId", "value": "45" },
+		{ "key": "courseId", "value": "00000000-0000-0000-0000-000000000000" },
+		{
+			"key": "groupConversationId",
+			"value": "00000000-0000-0000-0000-000000000000"
+		},
+		{
+			"key": "groupMessageId",
+			"value": "00000000-0000-0000-0000-000000000000"
+		},
+		{
+			"key": "attachmentKey",
+			"value": "private/chat/550e8400-e29b-41d4-a716-446655440000/tmp/file.txt"
+		},
+		{ "key": "userId", "value": "45" }
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const token = pm.collectionVariables.get('accessToken');",
+					"if (token) {",
+					"  pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${token}` });",
+					"} else {",
+					"  pm.request.headers.remove('Authorization');",
+					"}",
+					"pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login → auto set accessToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('accessToken', data.accessToken);",
+									"}",
+									"if (data && data.user && data.user.id) {",
+									"  pm.collectionVariables.set('studentId', String(data.user.id));",
+									"}",
+									"pm.test('accessToken is set', function () {",
+									"  pm.expect(pm.collectionVariables.get('accessToken')).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{loginPhone}}\",\n  \"password\": \"{{loginPassword}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Conversations (1:1)",
+			"item": [
+				{
+					"name": "List conversations",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has items array', function () {",
+									"  pm.expect(data).to.have.property('items');",
+									"  pm.expect(data.items).to.be.an('array');",
+									"});",
+									"if (data.items && data.items.length > 0) {",
+									"  const first = data.items[0];",
+									"  pm.collectionVariables.set('conversationId', String(first.id));",
+									"  pm.test('has conversationType', function () {",
+									"    pm.expect(first).to.have.property('conversationType');",
+									"    pm.expect(['direct', 'group']).to.include(first.conversationType);",
+									"  });",
+									"  if (first.conversationType === 'direct') {",
+									"    pm.test('direct conversation has peer', function () {",
+									"      pm.expect(first).to.have.property('peer');",
+									"      pm.expect(first.peer).to.have.property('firstName');",
+									"    });",
+									"  }",
+									"  pm.test('conversation has unreadCount', function () {",
+									"    pm.expect(first).to.have.property('unreadCount');",
+									"  });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/conversations?limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "conversations"],
+							"query": [
+								{ "key": "limit", "value": "20" },
+								{ "key": "cursor", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tutor: list my students",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has items', function () {",
+									"  pm.expect(data).to.have.property('items');",
+									"  pm.expect(data.items).to.be.an('array');",
+									"});",
+									"if (data.items.length > 0) {",
+									"  pm.collectionVariables.set('studentId', String(data.items[0].id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/tutors/me/students?limit=100",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "tutors", "me", "students"],
+							"query": [
+								{ "key": "limit", "value": "100" },
+								{ "key": "q", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "Create or get conversation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200 or 201', function () {",
+									"  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"const data = pm.response.json();",
+									"if (data && data.id) {",
+									"  pm.collectionVariables.set('conversationId', String(data.id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tutorId\": {{tutorId}},\n  \"studentId\": {{studentId}}\n}"
+						},
+						"url": "{{baseUrl}}/v1/conversations/create"
+					}
+				},
+				{
+					"name": "Soft delete conversation",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Messages (1:1)",
+			"item": [
+				{
+					"name": "List messages (cursor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has items', function () {",
+									"  pm.expect(data).to.have.property('items');",
+									"});",
+									"if (data.items && data.items.length > 0) {",
+									"  const msg = data.items[0];",
+									"  pm.collectionVariables.set('messageId', String(msg.messageId));",
+									"  pm.test('message has camelCase fields', function () {",
+									"    pm.expect(msg).to.have.property('messageId');",
+									"    pm.expect(msg).to.have.property('senderId');",
+									"    pm.expect(msg).to.have.property('createdAt');",
+									"  });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages?limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "conversations", "{{conversationId}}", "messages"],
+							"query": [
+								{ "key": "limit", "value": "20" },
+								{ "key": "cursor", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "Create message (text only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"const data = pm.response.json();",
+									"if (data && data.messageId) {",
+									"  pm.collectionVariables.set('messageId', String(data.messageId));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"body\": \"Salom! Darsga tayyorman.\",\n  \"tutorId\": {{tutorId}},\n  \"studentId\": {{studentId}}\n}"
+						},
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages"
+					}
+				},
+				{
+					"name": "Create message (with attachment)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"const data = pm.response.json();",
+									"if (data && data.messageId) {",
+									"  pm.collectionVariables.set('messageId', String(data.messageId));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"body\": \"Mana fayl.\",\n  \"tutorId\": {{tutorId}},\n  \"studentId\": {{studentId}},\n  \"attachmentKey\": \"{{attachmentKey}}\",\n  \"attachmentType\": \"application/pdf\",\n  \"attachmentName\": \"lesson-notes.pdf\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages"
+					}
+				},
+				{
+					"name": "Mark delivered",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages/{{messageId}}/delivered"
+					}
+				},
+				{
+					"name": "Mark read",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages/{{messageId}}/read"
+					}
+				},
+				{
+					"name": "Soft delete message",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/messages/{{messageId}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Attachments (1:1)",
+			"item": [
+				{
+					"name": "Presign upload",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"lesson-notes.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"contentLength\": 123456,\n  \"messageId\": \"{{messageId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/conversations/{{conversationId}}/attachments/presign"
+					}
+				},
+				{
+					"name": "Presign download",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/conversations/{{conversationId}}/attachments/presign-download?key={{attachmentKey}}",
+							"host": ["{{baseUrl}}"],
+							"path": [
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"attachments",
+								"presign-download"
+							],
+							"query": [{ "key": "key", "value": "{{attachmentKey}}" }]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Group Conversations",
+			"item": [
+				{
+					"name": "Create or get group conversation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200 or 201', function () {",
+									"  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"const data = pm.response.json();",
+									"if (data && data.id) {",
+									"  pm.collectionVariables.set('groupConversationId', String(data.id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courseId\": \"{{courseId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/group-conversations"
+					}
+				},
+				{
+					"name": "Soft delete group conversation",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Group Messages",
+			"item": [
+				{
+					"name": "List group messages (cursor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has items', function () {",
+									"  pm.expect(data).to.have.property('items');",
+									"});",
+									"if (data.items && data.items.length > 0) {",
+									"  const msg = data.items[0];",
+									"  pm.collectionVariables.set('groupMessageId', String(msg.messageId));",
+									"  pm.test('group message has camelCase fields', function () {",
+									"    pm.expect(msg).to.have.property('messageId');",
+									"    pm.expect(msg).to.have.property('senderId');",
+									"  });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages?limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": [
+								"v1",
+								"group-conversations",
+								"{{groupConversationId}}",
+								"messages"
+							],
+							"query": [
+								{ "key": "limit", "value": "20" },
+								{ "key": "cursor", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "Create group message (text only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"const data = pm.response.json();",
+									"if (data && data.messageId) {",
+									"  pm.collectionVariables.set('groupMessageId', String(data.messageId));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"body\": \"Assalomu alaykum, guruh!\",\n  \"courseId\": \"{{courseId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages"
+					}
+				},
+				{
+					"name": "Create group message (with attachment)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+									"const data = pm.response.json();",
+									"if (data && data.messageId) {",
+									"  pm.collectionVariables.set('groupMessageId', String(data.messageId));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"body\": \"Fayl yuklandi.\",\n  \"courseId\": \"{{courseId}}\",\n  \"attachmentKey\": \"{{attachmentKey}}\",\n  \"attachmentType\": \"image/png\",\n  \"attachmentName\": \"screenshot.png\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages"
+					}
+				},
+				{
+					"name": "Mark group delivered",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages/{{groupMessageId}}/delivered"
+					}
+				},
+				{
+					"name": "Mark group read",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages/{{groupMessageId}}/read"
+					}
+				},
+				{
+					"name": "Soft delete group message",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/v1/group-conversations/{{groupConversationId}}/messages/{{groupMessageId}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Internal (NestJS → Django)",
+			"description": "These endpoints are called by NestJS, not by the frontend. No Bearer token — protected at infrastructure level (e.g., VPC/ingress).",
+			"item": [
+				{
+					"name": "Check conversation membership",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Internal endpoint — remove Authorization header",
+									"pm.request.headers.remove('Authorization');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"pm.test('has isMember boolean', function () {",
+									"  pm.expect(data).to.have.property('isMember');",
+									"  pm.expect(data.isMember).to.be.a('boolean');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/v1/internal/conversations/{{conversationId}}/members/{{userId}}/"
+					}
+				}
+			]
+		}
+	]
+}

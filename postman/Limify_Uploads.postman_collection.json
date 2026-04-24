@@ -1,0 +1,600 @@
+{
+	"info": {
+		"name": "Limify - Uploads (S3 Presign + Attach)",
+		"description": "Flow: 1) POST /uploads/presign (purpose) → 2) PUT file to S3 uploadUrl → 3) POST attach endpoint with key → 4) verify in profile APIs\n\nVariables expected (Environment or Collection variables):\n- limify_url (should include trailing /v1/), e.g. http://localhost:8000/v1/\n- limify_access_token (Bearer JWT)\n\nThis collection stores presign outputs into collection variables (avatar_upload_url/avatar_key/... and intro_upload_url/intro_key/...).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{ "key": "token", "value": "{{limify_access_token}}", "type": "string" }
+		]
+	},
+	"variable": [
+		{ "key": "limify_url", "value": "http://localhost:8000/v1/" },
+		{ "key": "limify_access_token", "value": "" },
+
+		{ "key": "group_course_id", "value": "" },
+		{ "key": "group_course_subject_slug", "value": "english" },
+		{ "key": "group_course_title", "value": "Demo group course" },
+		{ "key": "group_course_duration_months", "value": "3" },
+		{ "key": "group_course_lessons_per_week", "value": "2" },
+		{ "key": "group_course_lesson_duration_minutes", "value": "60" },
+		{ "key": "group_course_monthly_price_uzs", "value": "500000" },
+		{ "key": "course_cover_filename", "value": "cover.jpg" },
+		{ "key": "course_cover_content_type", "value": "image/jpeg" },
+		{ "key": "course_cover_content_length", "value": "123456" },
+		{ "key": "course_cover_upload_url", "value": "" },
+		{ "key": "course_cover_key", "value": "" },
+		{ "key": "course_cover_public_url", "value": "" },
+
+		{ "key": "avatar_filename", "value": "avatar.jpg" },
+		{ "key": "avatar_content_type", "value": "image/jpeg" },
+		{ "key": "avatar_content_length", "value": "123456" },
+		{ "key": "avatar_upload_url", "value": "" },
+		{ "key": "avatar_key", "value": "" },
+		{ "key": "avatar_public_url", "value": "" },
+
+		{ "key": "intro_filename", "value": "intro.mp4" },
+		{ "key": "intro_content_type", "value": "video/mp4" },
+		{ "key": "intro_content_length", "value": "10485760" },
+		{ "key": "intro_upload_url", "value": "" },
+		{ "key": "intro_key", "value": "" },
+		{ "key": "intro_public_url", "value": "" },
+
+		{ "key": "student_avatar_filename", "value": "avatar.jpg" },
+		{ "key": "student_avatar_content_type", "value": "image/jpeg" },
+		{ "key": "student_avatar_content_length", "value": "123456" },
+		{ "key": "student_avatar_upload_url", "value": "" },
+		{ "key": "student_avatar_key", "value": "" },
+		{ "key": "student_avatar_public_url", "value": "" },
+
+		{ "key": "conversation_id", "value": "" },
+		{ "key": "chat_filename", "value": "file.pdf" },
+		{ "key": "chat_content_type", "value": "application/pdf" },
+		{ "key": "chat_content_length", "value": "123456" },
+		{ "key": "chat_message_id", "value": "tmp" },
+		{ "key": "chat_upload_url", "value": "" },
+		{ "key": "chat_key", "value": "" },
+		{ "key": "chat_download_url", "value": "" },
+
+		{ "key": "booking_id", "value": "" },
+		{ "key": "material_filename", "value": "lesson-notes.pdf" },
+		{ "key": "material_label", "value": "Lesson Notes" },
+		{ "key": "material_content_type", "value": "application/pdf" },
+		{ "key": "material_content_length", "value": "123456" },
+		{ "key": "material_upload_url", "value": "" },
+		{ "key": "material_key", "value": "" },
+		{ "key": "material_id", "value": "" },
+		{ "key": "material_download_url", "value": "" },
+
+		{ "key": "kyc_doc_id", "value": "passport" },
+		{ "key": "kyc_filename", "value": "passport.jpg" },
+		{ "key": "kyc_content_type", "value": "image/jpeg" },
+		{ "key": "kyc_content_length", "value": "123456" },
+		{ "key": "kyc_upload_url", "value": "" },
+		{ "key": "kyc_key", "value": "" },
+		{ "key": "kyc_download_url", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Group Course Cover",
+			"item": [
+				{
+					"name": "0) Create group course (tutor) → sets group_course_id",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"{{group_course_title}}\",\n  \"subjectSlug\": \"{{group_course_subject_slug}}\",\n  \"durationMonths\": {{group_course_duration_months}},\n  \"lessonsPerWeek\": {{group_course_lessons_per_week}},\n  \"lessonDurationMinutes\": {{group_course_lesson_duration_minutes}},\n  \"monthlyPriceUzs\": {{group_course_monthly_price_uzs}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('group_course_id', json.id || '');",
+									"pm.test('course has id', () => pm.expect(json.id).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "1) Presign cover upload (tutor)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses/{{group_course_id}}/cover/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"{{course_cover_filename}}\",\n  \"contentType\": \"{{course_cover_content_type}}\",\n  \"contentLength\": {{course_cover_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('course_cover_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('course_cover_key', json.key || '');",
+									"pm.collectionVariables.set('course_cover_public_url', json.publicUrl || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT cover to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: Body → binary and choose your cover image file. Keep Content-Type exactly as {{course_cover_content_type}} and ensure the file size equals {{course_cover_content_length}}.",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "{{course_cover_content_type}}"
+							}
+						],
+						"url": "{{course_cover_upload_url}}",
+						"body": { "mode": "file" }
+					}
+				},
+				{
+					"name": "3) Attach cover to course (coverImageKey)",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/courses/{{group_course_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"coverImageKey\": \"{{course_cover_key}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "4) Verify course (tutor detail)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/courses/{{group_course_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Avatar (Tutor)",
+			"item": [
+				{
+					"name": "1) Presign (tutor_avatar)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}uploads/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"purpose\": \"tutor_avatar\",\n  \"filename\": \"{{avatar_filename}}\",\n  \"contentType\": \"{{avatar_content_type}}\",\n  \"contentLength\": {{avatar_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('avatar_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('avatar_key', json.key || '');",
+									"pm.collectionVariables.set('avatar_public_url', json.publicUrl || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your avatar file. Keep Content-Type exactly as {{avatar_content_type}} and ensure the file size equals {{avatar_content_length}}.",
+						"header": [
+							{ "key": "Content-Type", "value": "{{avatar_content_type}}" }
+						],
+						"url": "{{avatar_upload_url}}",
+						"body": {
+							"mode": "file"
+						}
+					}
+				},
+				{
+					"name": "3) Attach avatar to tutor profile (key)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/avatar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{avatar_key}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "4) Verify (profile-screen)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/profile-screen"
+					}
+				}
+			]
+		},
+		{
+			"name": "Intro Video (Tutor)",
+			"item": [
+				{
+					"name": "1) Presign (tutor_intro_video)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}uploads/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"purpose\": \"tutor_intro_video\",\n  \"filename\": \"{{intro_filename}}\",\n  \"contentType\": \"{{intro_content_type}}\",\n  \"contentLength\": {{intro_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('intro_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('intro_key', json.key || '');",
+									"pm.collectionVariables.set('intro_public_url', json.publicUrl || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your video file. Keep Content-Type exactly as {{intro_content_type}} and ensure the file size equals {{intro_content_length}}.",
+						"header": [
+							{ "key": "Content-Type", "value": "{{intro_content_type}}" }
+						],
+						"url": "{{intro_upload_url}}",
+						"body": {
+							"mode": "file"
+						}
+					}
+				},
+				{
+					"name": "3) Attach intro video (key)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/me/video-intro",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{intro_key}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "4) Verify (video-intro)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}tutors/me/video-intro"
+					}
+				}
+			]
+		},
+		{
+			"name": "Avatar (Student)",
+			"item": [
+				{
+					"name": "1) Presign (student_avatar)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}uploads/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"purpose\": \"student_avatar\",\n  \"filename\": \"{{student_avatar_filename}}\",\n  \"contentType\": \"{{student_avatar_content_type}}\",\n  \"contentLength\": {{student_avatar_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('student_avatar_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('student_avatar_key', json.key || '');",
+									"pm.collectionVariables.set('student_avatar_public_url', json.publicUrl || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your avatar file. Keep Content-Type exactly as {{student_avatar_content_type}} and ensure the file size equals {{student_avatar_content_length}}.",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "{{student_avatar_content_type}}"
+							}
+						],
+						"url": "{{student_avatar_upload_url}}",
+						"body": { "mode": "file" }
+					}
+				},
+				{
+					"name": "3) Attach avatar to student profile (key)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}students/me/avatar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{student_avatar_key}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "4) Verify (students/me)",
+					"request": { "method": "GET", "url": "{{limify_url}}students/me" }
+				}
+			]
+		},
+		{
+			"name": "Chat Attachment (Private)",
+			"item": [
+				{
+					"name": "1) Presign upload (conversation attachment)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}conversations/{{conversation_id}}/attachments/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"{{chat_filename}}\",\n  \"contentType\": \"{{chat_content_type}}\",\n  \"contentLength\": {{chat_content_length}},\n  \"messageId\": \"{{chat_message_id}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('chat_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('chat_key', json.key || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your file. Keep Content-Type exactly as {{chat_content_type}} and ensure the file size equals {{chat_content_length}}.",
+						"header": [
+							{ "key": "Content-Type", "value": "{{chat_content_type}}" }
+						],
+						"url": "{{chat_upload_url}}",
+						"body": { "mode": "file" }
+					}
+				},
+				{
+					"name": "3) Presign download (private)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{limify_url}}conversations/{{conversation_id}}/attachments/presign-download?key={{chat_key}}",
+							"host": ["{{limify_url}}conversations"],
+							"path": [
+								"{{conversation_id}}",
+								"attachments",
+								"presign-download"
+							],
+							"query": [{ "key": "key", "value": "{{chat_key}}" }]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('chat_download_url', json.url || '');",
+									"pm.test('download presign has url', () => pm.expect(json.url).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Lesson Materials (Booking, Private)",
+			"item": [
+				{
+					"name": "1) Presign upload (booking material)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}bookings/{{booking_id}}/materials/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"filename\": \"{{material_filename}}\",\n  \"contentType\": \"{{material_content_type}}\",\n  \"contentLength\": {{material_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('material_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('material_key', json.key || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your file. Keep Content-Type exactly as {{material_content_type}} and ensure the file size equals {{material_content_length}}.",
+						"header": [
+							{ "key": "Content-Type", "value": "{{material_content_type}}" }
+						],
+						"url": "{{material_upload_url}}",
+						"body": { "mode": "file" }
+					}
+				},
+				{
+					"name": "3) Attach material to booking",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}bookings/{{booking_id}}/materials",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"key\": \"{{material_key}}\",\n  \"label\": \"{{material_label}}\",\n  \"contentType\": \"{{material_content_type}}\",\n  \"sizeBytes\": {{material_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('material_id', json.id || '');",
+									"pm.test('attach returns id', () => pm.expect(json.id).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "4) Presign download (private)",
+					"request": {
+						"method": "GET",
+						"url": "{{limify_url}}bookings/{{booking_id}}/materials/{{material_id}}/presign-download"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('material_download_url', json.url || '');",
+									"pm.test('download presign has url', () => pm.expect(json.url).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "KYC (Private)",
+			"item": [
+				{
+					"name": "1) Presign upload (kyc)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{limify_url}}tutors/kyc/presign",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"docId\": \"{{kyc_doc_id}}\",\n  \"filename\": \"{{kyc_filename}}\",\n  \"contentType\": \"{{kyc_content_type}}\",\n  \"contentLength\": {{kyc_content_length}}\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('kyc_upload_url', json.uploadUrl || '');",
+									"pm.collectionVariables.set('kyc_key', json.key || '');",
+									"pm.test('presign has uploadUrl', () => pm.expect(json.uploadUrl).to.be.a('string'));",
+									"pm.test('presign has key', () => pm.expect(json.key).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2) PUT file to S3 (binary)",
+					"request": {
+						"method": "PUT",
+						"description": "In Postman UI: set Body → binary and choose your file. Keep Content-Type exactly as {{kyc_content_type}} and ensure the file size equals {{kyc_content_length}}.",
+						"header": [
+							{ "key": "Content-Type", "value": "{{kyc_content_type}}" }
+						],
+						"url": "{{kyc_upload_url}}",
+						"body": { "mode": "file" }
+					}
+				},
+				{
+					"name": "3) Presign download (private)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{limify_url}}tutors/kyc/presign-download?key={{kyc_key}}",
+							"host": ["{{limify_url}}tutors"],
+							"path": ["kyc", "presign-download"],
+							"query": [{ "key": "key", "value": "{{kyc_key}}" }]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('kyc_download_url', json.url || '');",
+									"pm.test('download presign has url', () => pm.expect(json.url).to.be.a('string'));"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

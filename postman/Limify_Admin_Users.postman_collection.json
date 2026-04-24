@@ -1,0 +1,152 @@
+{
+	"info": {
+		"name": "Limify — Admin Users",
+		"description": "Admin panel Users bo'limi uchun API'lar (list/search/filter + detail + update + soft-block/delete).\n\nVariables (Collection yoki Environment):\n- baseUrl (e.g. http://localhost:8001)\n- adminAccessToken (Bearer JWT for is_staff user)\n\nOptional login helper variables:\n- adminPhone, adminPassword, deviceId\n\nNotes:\n- DELETE /v1/admin/users/:id hard-delete emas; user.is_active=false (soft block).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8001"
+		},
+		{
+			"key": "adminAccessToken",
+			"value": ""
+		},
+		{
+			"key": "adminPhone",
+			"value": "+998902222222"
+		},
+		{
+			"key": "adminPassword",
+			"value": "Secret123!"
+		},
+		{
+			"key": "deviceId",
+			"value": "postman-device-1"
+		},
+		{
+			"key": "userId",
+			"value": "1"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const token = pm.collectionVariables.get('adminAccessToken');",
+					"if (token) {",
+					"  pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${token}` });",
+					"} else {",
+					"  pm.request.headers.remove('Authorization');",
+					"}",
+					"pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login (Admin) -> sets adminAccessToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+									"const data = pm.response.json();",
+									"if (data && data.accessToken) {",
+									"  pm.collectionVariables.set('adminAccessToken', data.accessToken);",
+									"}",
+									"if (data && data.user && data.user.id) {",
+									"  pm.collectionVariables.set('userId', String(data.user.id));",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"{{adminPhone}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+						},
+						"url": "{{baseUrl}}/v1/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "List users (search + filters + pagination)",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/v1/admin/users?query=&role=&status=&limit=20&offset=0"
+					}
+				},
+				{
+					"name": "Get user detail",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/v1/admin/users/{{userId}}"
+					}
+				},
+				{
+					"name": "Update user (name/email/isActive)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Alisher\",\n  \"lastName\": \"Murodov\",\n  \"email\": \"alisher@example.com\",\n  \"isActive\": true\n}"
+						},
+						"url": "{{baseUrl}}/v1/admin/users/{{userId}}"
+					}
+				},
+				{
+					"name": "Block user (isActive=false)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isActive\": false\n}"
+						},
+						"url": "{{baseUrl}}/v1/admin/users/{{userId}}"
+					}
+				},
+				{
+					"name": "Delete user (soft block: is_active=false)",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/v1/admin/users/{{userId}}"
+					}
+				}
+			]
+		}
+	]
+}

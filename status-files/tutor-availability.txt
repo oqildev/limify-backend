@@ -1,0 +1,642 @@
+Page “Schedule & Availability” (Tutor)
+
+Maqsad: tutor o‘zining haftalik ish vaqtlarini, tanaffuslarini va umumiy bandlik qoidalarini sozlaydi. Studentlar shu jadvalga asoslanib slot tanlaydi va bron qiladi. Sahifa professional, ishonchli, timezone-aware va booking konfliktlarini himoyalovchi bo‘lishi kerak.
+
+1) UI bo‘limlari va boshqaruvlar
+1.1. KPI Cards (header)
+
+Booking Rate (%)
+
+Utilization (%) – darsga ajratilgan vaqtdan real band bo‘lgan foiz
+
+Pending Bookings (soni)
+
+Monthly Projection (UZS) – joriy oydagi kutilayotgan daromad prognozi
+Interaktsiya: faqat ko‘rsatkich; “View Bookings” tugmasi orqali tegishli ro‘yxatga olib boradi.
+
+1.2. Toolbar (o‘ng yuqori)
+
+Set Availability – “kopiyalash” modal:
+
+From day: (Mon…Sun)
+
+To days (checkbox group)
+
+Time ranges, duration, break defaults
+
+“Apply” → tanlangan kunlarga qo‘llaydi
+
+Add Break – global modal:
+
+Apply to: Single day | Multiple days
+
+Break range: start–end (HH:mm)
+
+Agar break mavjud intervalni bo‘lsa, u “window”ni ikkiga bo‘ladi
+
+View Bookings – route → /tutor/bookings
+
+Save – barcha o‘zgarishlarni backendga yuborish; “dirty state” bo‘lsa yoqiladi
+
+1.3. “Umumiy sozlamalar” (general settings)
+
+Minimal oldindan xabar berish (soat): minAdvanceHours
+
+Maksimal oldindan band qilish (kun): maxAdvanceDays
+
+Darslar orasidagi tanaffus (daqiqalar): breakBetweenMinutes
+
+Standart dars davomiyligi (daqiqalar): defaultLessonDuration
+
+Timezone (ko‘rinmasa ham ichki modelda bo‘lsin): timeZone (masalan, Asia/Tashkent)
+
+O‘zgarish → “slot preview”ni qayta hisoblash. “Save” bo‘lmaguncha serverga ketmaydi.
+
+1.4. Haftalik jadval (Mon…Sun kartalari)
+
+Har bir kun uchun:
+
+Faol toggle (kun yoqilgan/ochirilgan)
+
+Time ranges ro‘yxati (bir kunda 0..N ta):
+
+start va end (HH:mm dropdownlar, 5-min interval)
+
+Qo‘shish (“Add range”)
+
+Delete range
+
+Tanaffuslar tugmasi – ushbu kunda qo‘shimcha break qo‘shish (asosan range’ni bo‘lish uchun qulay)
+
+Vizual qoidalar:
+
+Overlap bo‘lsa range qizil outline + xabar.
+
+end <= start bo‘lsa disable + xabar.
+
+Kun “Faol = off” bo‘lsa controls disabled, ammo ma’lumot saqlanib turadi.
+
+1.5) Istisnolar (Special Days) — “Maxsus kunlar”
+
+UI blok (kartochka, yuqori qism):
+
+Bo‘sh bo‘lsa: “Maxsus kunlar yo‘q” + Qo‘shish tugma.
+
+Ro‘yxat bo‘lsa: sana, isOpen=true/false, windows[] (agar ochiq rejim), … kontekst menyu (Edit, Delete).
+
+Modal “Maxsus kun qo‘shish/tahrirlash”:
+
+date (YYYY-MM-DD)
+
+isOpen (switch)
+
+Agar isOpen=true: windows[] (HH:mm–HH:mm), Add range, overlap validation
+
+Agar isOpen=false: kun to‘liq yopiq
+
+Saqlash → ro‘yxat yangilanadi, preview invalidatsiya
+
+API:
+
+GET /v1/tutors/me/availability/exceptions?dateFrom=&dateTo=
+
+POST /v1/tutors/me/availability/exceptions body: { date, isOpen, windows? }
+
+DELETE /v1/tutors/me/availability/exceptions?date=YYYY-MM-DD
+
+Qoidalar:
+
+Exception kunidagi windows — haftalik shablonni override qiladi
+
+Overlap, end>start, kun chegarasidan chiqmaslik — frontend+backend tekshiruv
+
+1.6) Current Bookings
+
+UI:
+
+Sarlavha: Current Bookings
+
+Toolbar: Filter (status, date), Refresh (manual refetch)
+
+Item layout: avatar, student name, lesson title, date (dd.mm.yyyy), time + (duration), price (UZS), status badge
+
+Pending itemda: Accept, Decline (primary/secondary), … menyu (View details, Message, Report)
+
+Confirmed itemda: badge “Confirmed”, … menyu (View, Reschedule, Cancel)
+
+API:
+
+GET /v1/tutors/me/bookings?status=&from=&to=&q=&cursor=&limit=
+
+POST /v1/bookings/{id}/confirm (idempotent)
+
+POST /v1/bookings/{id}/reject (reason?)
+
+POST /v1/bookings/{id}/cancel (policy check)
+
+(Keyinroq) POST /v1/bookings/{id}/propose-reschedule
+
+Oqim:
+
+Accept → loader → success badge “Confirmed” (toast). Konflikt bo‘lsa 409, item’da warning: “Selected time overlaps…”.
+
+Decline → confirm modal (optional reason) → status “Rejected”.
+
+Refresh → re-fetch, cursor saqlansin.
+
+Validation & Guard:
+
+Confirm faqat pending_payment/pending uchun
+
+Time konfliktini server tekshiradi (atomic tx + lock)
+
+Idempotency-Key header qo‘llab (front har submitda uuid() yuborishi mumkin)
+
+1.7) Schedule Performance (analytics kartasi)
+
+Ko‘rsatkichlar:
+
+Peak Hours — masalan 14:00–16:00, 19:00–21:00 (top 2–3)
+
+Avg Booking Advance — “2.5 days”
+
+Utilization Rate — “65%”
+
+Popular Time Slots — chiplar 10:00, 14:00, 16:00
+
+API:
+
+GET /v1/tutors/me/schedule-performance?period=30d
+
+{ peakHours: [ [start,end], ... ], avgAdvanceDays, utilizationPct, popularTimes: ["10:00","14:00"] }
+
+UI xulq:
+
+Skeleton/empty state
+
+Xatolarni bannerda ko‘rsatish
+
+Period selector (keyinroq) uchun joy qoldirilgan
+
+1.8) Quick Settings
+
+Kartadagi elementlar:
+
+Global Off/On switch (o‘ngda “Off” ko‘rinadi → butun blok disabled qiladi)
+
+Auto-approve bookings (checkbox)
+
+Tooltip: “Doimiy studentlardan kelgan bronlarni avtomatik qabul qilish.”
+
+Agar yoqilgan bo‘lsa, “Pending” itemlar real time Confirmed ga o‘tadi (backend qoidalari asosida)
+
+Minimum advance booking (select: 0, 1h, 2h, 6h, 12h, 24h…)
+
+Buffer time between lessons (slider: 0–120 min, step 5; qiymat label o‘ngda — “15 min”)
+
+Data model:
+
+quickSettings: {
+  enabled: boolean,
+  autoApproveRegulars: boolean,
+  minAdvanceHours: number,   // shadow of general? Yo‘q, bu tezkor override bo‘lishi mumkin
+  bufferBetweenLessons: number
+}
+
+
+API:
+
+GET /v1/tutors/me/quick-settings
+
+PUT /v1/tutors/me/quick-settings body: quickSettings
+
+WebSocket yoki SSE (ixtiyoriy): auto-approve eventlari tufayli booking ro‘yxatini live yangilash
+
+Qoidalar:
+
+Agar quickSettings.enabled=false → barcha control disabled, backend defaultlar ishlaydi
+
+Slider + select onChange → local state, Save paytida jo‘natiladi (yoki auto-save: debounce 500ms — loyiha standartiga moslang)
+
+2) Ma’lumot modeli (frontend state)
+type Weekday = 0|1|2|3|4|5|6; // 0=Mon ... 6=Sun (yoki JS standardiga mos ravishda)
+type TimeRange = { start: string; end: string }; // "HH:mm"
+
+type AvailabilityTemplate = {
+  timeZone: string;                     // "Asia/Tashkent"
+  minAdvanceHours: number;              // e.g., 24
+  maxAdvanceDays: number;               // e.g., 30
+  defaultLessonDuration: number;        // e.g., 60
+  breakBetweenMinutes: number;          // e.g., 5
+  days: Record<Weekday, {
+    active: boolean;
+    windows: TimeRange[];               // ish vaqtining bo‘laklari (break — bo‘laklar orasidagi bo‘shliq)
+  }>;
+  version: number;                      // conflict resolution uchun
+  updatedAt: string;                    // ISO
+};
+
+// Maxsus sanalardagi istisnolar (ixtiyoriy, keyingi iteratsiya)
+type AvailabilityException = {
+  date: string;                         // "YYYY-MM-DD"
+  isOpen: boolean;                      // false bo‘lsa to‘liq yopiq kun
+  windows?: TimeRange[];                // isOpen=true bo‘lsa majburiy
+};
+
+
+Eslatma: “Break” UI aslida windows[]ni bo‘lish orqali ifodalanadi (09:00–12:00 va 13:00–17:00). “Darslar orasidagi tanaffus” esa slot generatsiyasida ishlatiladi (quyida).
+
+3) API shartnomalari (qo‘ng‘iroqlar, payloadlar, xatolar)
+3.1. Template
+
+GET /v1/tutors/me/availability/template
+
+Returns: AvailabilityTemplate
+
+PUT /v1/tutors/me/availability/template
+
+Body: AvailabilityTemplate
+
+Server tekshiruvlari: overlap, noto‘g‘ri vaqtlar, minimal/ maksimal cheklovlar
+
+Success: 200 { ok: true, version, updatedAt }
+
+Errors:
+
+400 VALIDATION_ERROR (fields bilan)
+
+409 VERSION_CONFLICT (agar version eskirgan bo‘lsa)
+
+3.2. Exceptions (keyingi iteratsiya)
+
+POST /v1/tutors/me/availability/exceptions
+
+Body: AvailabilityException
+
+Success: { ok: true }
+
+DELETE /v1/tutors/me/availability/exceptions?date=YYYY-MM-DD
+
+3.3. Slot preview (internal fetch)
+
+GET /v1/tutors/me/availability/slots?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&slotMinutes={defaultLessonDuration}
+
+Returns:
+
+{ "timeZone":"Asia/Tashkent","slots":[{"start":"2025-09-05T09:00:00Z","end":"2025-09-05T10:00:00Z"}] }
+
+
+UIda “Preview” ko‘rsatish uchun ishlatilishi mumkin (opsional).
+
+3.4. KPIlar (header)
+
+GET /v1/tutors/me/stats
+
+Returns: { bookingRate, utilization, pendingCount, monthlyProjection }
+
+Eslatma: server barcha vaqtlarni UTCda saqlaydi; UI timeZonega ko‘ra konvertatsiya qiladi. (Slot preview ham UTC qaytaradi; UI HH:mm ga aylantiradi.)
+
+4) Slot generatsiyasi (frontend algoritm)
+
+Kirish:
+
+windows[] (kun bo‘yicha ish interval(lar)i)
+
+defaultLessonDuration (min)
+
+breakBetweenMinutes (min)
+
+minAdvanceHours, maxAdvanceDays, timeZone
+
+Bosqichlar:
+
+Har bir window uchun cursor = start.
+
+nextStart = cursor; nextEnd = cursor + duration.
+
+Slotni qo‘shish → cursor = nextEnd + breakBetweenMinutes.
+
+cursor < window.end bo‘lsa 2-bosqichga qayt.
+
+now + minAdvanceHours dan oldin bo‘lganlar filtrlanadi.
+
+today .. today+maxAdvanceDays oraliqdagilar qoldiriladi.
+
+Konvertatsiya: UI’da HH:mm – serverga yuborilganda ISO (UTC).
+Chegaralar: DST o‘zgarishlari; 23:55–00:05 kabi kesishmalar taqiqlanadi (kun ichida qolishi shart).
+
+5) UX oqimlari
+5.1. “Add range”
+
+Default: 09:00–17:00 (yoki bo‘sh)
+
+Overlap aniqlansa: “Range overlaps with another one” tooltip + disable Save
+
+5.2. “Add Break”
+
+Modal: start–end
+
+Tanlangan kunda eng yaqin window ichida bo‘lsa, uni ikkiga bo‘ladi
+
+Agar tashqarida bo‘lsa: validation error
+
+5.3. “Set Availability”
+
+Modal: “Copy from Monday” → “Apply to Tue/Thu/Fri…”
+
+Mavjud windows o‘rniga yozish yoki merge qilish opsiyasi
+
+5.4. “Save”
+
+PUT template (optimistic-UI yo‘q; lekin isSaving loader ko‘rsatiladi)
+
+Muvaffaqiyat: toast “Saved”, version/updatedAt yangilanadi
+
+Xato:
+
+400: field-level errorlarni UI’da highlight
+
+409: “Your schedule changed elsewhere. Reload?” → “Reload & Merge” flow
+
+Unsaved guard: agar dirty==true va user sahifadan chiqsa — confirm modal
+
+5.5. Booking konflikti bilan o‘zgarishlar
+
+Template o‘zgarishi kelajak slotlarga ta’sir qiladi.
+
+Allaqachon confirmed/pending booking bor bo‘lsa, shu slotlarni avtomatik blokdan chiqarmaslik:
+
+Save paytida server “affectedBookings[]” qaytarsa → warning list (read-only).
+
+User tushunadi: mavjud bronlar o‘zgarishsiz qoladi.
+
+6) Validatsiya qoidalari (frontend + backendda ham takrorlansin)
+
+end > start (bir xil bo‘lsa taqiqlanadi)
+
+Overlap yo‘q: har bir kunning windows[] intervali kesishmasin
+
+Minimal granulyatsiya: 5 daqiqa
+
+defaultLessonDuration ∈ {30,45,60,90,120} (configurable)
+
+breakBetweenMinutes ∈ {0,5,10,15,20,30}
+
+minAdvanceHours >= 0
+
+maxAdvanceDays ∈ [1..180]
+
+Timezone mavjud (IANA)
+
+active=false bo‘lsa ham windows saqlanishi mumkin, lekin slot generatsiya qilinmaydi
+
+7) Timezone va vaqtlar
+
+UI’da timeZone select (default: foydalanuvchi sozlamalari)
+
+Barcha vaqtlar UI’da mahalliy TZ; serverga yuborilganda ISO (UTC).
+
+DST (yoz/yozmas) o‘zgarishida:
+
+UI’da “This day has DST change” banner (agar kerak bo‘lsa)
+
+Interval kesishsa, validatsiya xato beradi
+
+8) State & ma’lumot oqimi
+
+TanStack Query kalitlar:
+
+['tutorAvailabilityTemplate'] – GET/PUT
+
+['tutorAvailabilitySlots', dateFrom, dateTo, duration] – preview
+
+['tutorStats'] – KPI cards
+
+UI state:
+
+form (react-hook-form yoki zod-schema bilan)
+
+dirty, isSaving, serverVersion
+
+Toasts & banners:
+
+Saved / Validation error / Version conflict / Bookings unaffected note
+
+9) Accessibility & i18n
+
+Klaviatura bilan boshqarish: HH:mm dropdownlar ↑↓, Tab fokus tartibi
+
+ARIA labels: “Add range”, “Breaks”
+
+I18n: UZ/RU/EN keylari; raqam formatlar (UZS), vaqt format 24-soat
+
+High-contrast rejimi (focus ringlar)
+
+10) Performance
+
+Large re-rendersni kamaytirish: kun kartalari virtualized list shart emas, lekin memo ishlatish
+
+Slot preview hisobini (agar frontendda) web workerga o‘tkazish mumkin
+
+Debounce: umumiy sozlamalarda 300–500ms
+
+11) Telemetriya (analytics)
+
+availability_saved { rangesCount, activeDays, duration, breakMinutes }
+
+availability_conflict { day, window }
+
+copy_availability_used { from, toCount }
+
+break_added { day, minutes }
+
+12) QA chek-list (qabul kriteriylari)
+
+Kun yoqib-o‘chirilganda slot preview to‘g‘ri o‘zgaradi
+
+Overlap aniqlansa Save bloklanadi va xabar ko‘rinadi
+
+minAdvanceHours oshirilsa, ertangi 12:00 ga yaqin slotlar filtrlanadi
+
+maxAdvanceDays qisqarsa, preview oxirgi kunlar yo‘qoladi
+
+defaultLessonDuration 60→45 ga o‘zgarganda slotlar qayta bo‘linadi
+
+breakBetweenMinutes qo‘llanib, 10:00–11:00 dan keyingi slot 11:10 bo‘ladi
+
+Copy from Monday → Tue/Thu/Fri ishlaydi (merge/replace qoidasi to‘g‘ri)
+
+“Add Break” oynasi range’ni ikkiga bo‘ladi
+
+Version conflict kelganda modal chiqadi va foydalanuvchi reload qiladi
+
+Save dan keyin KPI’lar (stats) re-fetch bo‘ladi
+
+Timezone almashtirilsa UI vaqtlar konvertatsiyasi to‘g‘ri
+
+Unsaved changes bilan chiqmoqchi bo‘lganda confirm modal chiqadi
+
+Pending/confirmed booking mavjud bo‘lgan slotlar o‘zgarmaydi (warning banner ko‘rsatiladi)
+
+Mobile (≤768px) rejimida kun kartalari collapsible bo‘ladi
+
+L10n: UZ/RU/EN stringlar to‘liq tarjima
+
+13) Edge-cases
+
+23:30–24:00 va 00:00–01:00 kabi ertaga o‘tish — taqiqlanadi (kun chegarasidan chiqmasin)
+
+DST kuni: 02:00–03:00 yo‘q/ikki marta takror bo‘lishi mumkin — buni validation ushlaydi
+
+Tutor timezone’ni o‘zgartirganda eski windowslarni string vaqt sifatida ko‘rsatish; Save paytida backendga yangi TZ bilan jo‘natish (serverda yakuniy tekshiruv)
+
+Bo‘sh kun (active=true, lekin windows=[]) — slot yo‘q, ammo ruxsat (UI ogohlantirsin)
+
+14) Rоuting & ruxsat
+
+Ruta: /tutor/schedule
+
+Guard: role === 'tutor'
+
+401/403 da → login yoki dashboardga qaytarish
+
+CSRF/JWT boshqaruvi mavjud loyihadagi global interceptorlarda
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// Yechim, javob va api qo'llanma //////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+Keling, “Schedule & Availability” sahifasini backendda to‘liq yopib chiqaman: mavjud kodni tahlil qildim, kerakli modellarga qo‘shimchalar kiritdim, yangi endpointlar yozdim, validatsiyalarni qat’iy qildim, va booking tarafini ham sahifadagi harakatlar bilan moslab berdim. Endi FE sahifangiz to‘liq ishlaydi, slotlar TZ-aware, versiyalash va konflikt guard’lari bor, KPI va performance metrikalari uchun ham endpointlar tayyor.
+
+nimalar qilindi
+Availability modeli to‘liq: haftalik kunlar uchun “active” flag, windows interval’lari, umumiy sozlamalar (minAdvanceHours, maxAdvanceDays, defaultLessonDuration, breakBetweenMinutes, version/updatedAt).
+Exceptions: maxsus kunlar uchun open/close logika, GET listing bo‘yicha oraliq.
+Slot generator: tutor TZ, advance cheklovlari, breaklar, day active flag, exceptions override — barchasi hisobga olinadi; UTC ISO qaytadi.
+Quick Settings: enabled/auto-approve/minAdvance/buffer uchun GET/PUT.
+KPI va Schedule Performance: bazaviy (placeholder) metrikalar qaytaruvchi endpointlar (keyinroq boyitiladi).
+Bookings ro‘yxati va actions: tutor uchun bookings list, confirm/cancel (accept/reject allaqachon bor edi), konflikt tekshiruvi bilan.
+RFC7807 mos xatolar: 409 VERSION_CONFLICT va 409 BOOKING_CONFLICT.
+yangi/model o‘zgarishlar
+tutors.models:
+TutorAvailabilityDay: per-weekday active flag (0..6).
+TutorAvailabilitySettings: umumiy sozlamalar + version/updated_at.
+TutorQuickSettings: tez sozlamalar (enabled, autoApproveRegulars, minAdvanceHours, bufferBetweenLessons).
+tutors.availability.py:
+day_open_windows: day_flags + exceptions kombinatsiyasi.
+generate_slots: TutorAvailabilitySettings bilan min/max advance, defaultLessonDuration, breakBetweenMinutes; UTC ISO qaytaradi.
+serializers:
+AvailabilityTemplateSerializer: to‘liq shartnoma (timeZone, minAdvanceHours, maxAdvanceDays, defaultLessonDuration, breakBetweenMinutes, days[weekday]={active, windows[]}, version, updatedAt). Qat’iy validatsiya:
+defaultLessonDuration ∈ {30,45,60,90,120}
+breakBetweenMinutes ∈ {0,5,10,15,20,30}
+5 minut granulyatsiya
+kun ichida windows overlap yo‘q
+ExceptionUpsertSerializer, ExceptionsListQuerySerializer, QuickSettingsSerializer.
+views/urls:
+GET/PUT /v1/tutors/me/availability/template — versiyalash bilan (optimistic, 409 VERSION_CONFLICT). Saqlaganda affectedBookings count qaytaradi.
+GET/POST/DELETE /v1/tutors/me/availability/exceptions — ro‘yxat va upsert.
+GET /v1/tutors/me/availability/slots — preview uchun.
+GET /v1/tutors/me/quick-settings, PUT …/quick-settings — tez sozlamalar.
+GET /v1/tutors/me/stats — KPI cards.
+GET /v1/tutors/me/schedule-performance — Schedule Performance karta.
+GET /v1/tutors/me/bookings — tutor booking ro‘yxati.
+POST /v1/bookings/{id}/confirm — idempotent xulq (agar allaqachon confirmed bo‘lsa, 200 qaytadi), konflikt bo‘lsa 409 BOOKING_CONFLICT.
+POST /v1/bookings/{id}/cancel — tutor bekor qiladi.
+Mavjud: POST /v1/tutor/booking-requests/{id}/accept va /reject — oldingi oqim saqlangan.
+Public: GET /v1/tutors/{tutor_id}/availability — studentlar uchun slotlar.
+Barcha tutor-only endpointlar IsAuthenticated, IsTutor bilan himoyalangan.
+
+API qisqa qo‘llanma
+GET /v1/tutors/me/availability/template
+Response: AvailabilityTemplate
+PUT /v1/tutors/me/availability/template
+Body: AvailabilityTemplate (version kiritilsa, optimistic-lock ishlaydi; eskirgan bo‘lsa 409 VERSION_CONFLICT)
+Success: { ok: true, version, updatedAt, affectedBookings: { count } }
+AvailabilityTemplate ko‘rinishi: { "timeZone": "Asia/Tashkent", "minAdvanceHours": 24, "maxAdvanceDays": 30, "defaultLessonDuration": 60, "breakBetweenMinutes": 5, "days": { "0": { "active": true, "windows": [ { "start": "09:00", "end": "12:00" }, { "start": "13:00", "end": "17:00" } ] }, "1": { "active": false, "windows": [] } // ... 0..6 }, "version": 3, "updatedAt": "2025-09-05T10:21:44.123Z" }
+
+GET /v1/tutors/me/availability/exceptions?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD
+
+Response: { items: [{ date, isOpen, windows? }] }
+POST /v1/tutors/me/availability/exceptions
+
+Body: { date, isOpen, windows? } // isOpen=true bo‘lsa windows majburiy
+DELETE /v1/tutors/me/availability/exceptions?date=YYYY-MM-DD
+
+GET /v1/tutors/me/availability/slots?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&slotMinutes=60
+
+Response: { timeZone, slots: [{ start, end }] } // UTC ISO
+GET /v1/tutors/me/stats
+
+Response: { bookingRate, utilization, pendingCount, monthlyProjection } // hozircha minimal hisob
+GET /v1/tutors/me/schedule-performance
+
+Response: { peakHours: [[“14:00”, “15:00”], ...], avgAdvanceDays, utilizationPct, popularTimes }
+GET /v1/tutors/me/quick-settings
+
+PUT /v1/tutors/me/quick-settings
+
+Body: { enabled, autoApproveRegulars, minAdvanceHours?, bufferBetweenLessons? }
+GET /v1/tutors/me/bookings?status=&from=&to=
+
+Response: { items: [ { id, studentId, subject, startAtUTC, endAtUTC, priceMinor, currency, status } ] }
+POST /v1/bookings/{id}/confirm
+
+Success: { ok: true }
+Conflict: 409 BOOKING_CONFLICT
+Note: Agar oldin confirmed bo‘lsa, 200 qaytadi (idempotent xulq).
+POST /v1/bookings/{id}/cancel
+
+Success: { ok: true }
+Public: GET /v1/tutors/{tutor_id}/availability?dateFrom=&dateTo=&slotMinutes=
+
+muhim validatsiya va qoidalar (frontend+backend mos)
+Day windows:
+end > start, 5 daqiqalik granulyatsiya, kun ichida overlap taqiqlanadi.
+Settings:
+defaultLessonDuration ∈ {30,45,60,90,120}
+breakBetweenMinutes ∈ {0,5,10,15,20,30}
+minAdvanceHours ≥ 0; maxAdvanceDays ∈ [1..180]
+Slot generatsiya:
+Tutor TZda hisoblanadi, lekin UTC ISO qaytadi.
+now+minAdvanceHours dan oldingi slotlar chiqarilmaydi; today..today+maxAdvanceDays oralig‘ida.
+Slotlar orasida breakBetweenMinutes qo‘llanadi.
+Day.active=false bo‘lsa slots yo‘q (exceptions open boʻlsa override qiladi).
+Versioning:
+PUT template’da version mos bo‘lmasa 409 VERSION_CONFLICT. GET’dan olingan version’ni PUT’da qaytaring.
+Booking konflikt guard:
+Confirm paytida tutorning boshqa confirmed bookinglari bilan kesishsa 409 BOOKING_CONFLICT.
+qanday ishga tushirish/migratsiya
+Migrations yaratildi, lekin sizning lokal Python muhitda DB ga ulanish xatosi bor (OperationalError: getaddrinfo failed). Docker compose orqali dev stack bilan ishga tushirishni tavsiya qilaman.
+
+Terminal uchun tavsiya etiladigan buyruqlar (ixtiyoriy):
+
+Agar local Python’dan ishlamoqchi bo‘lsangiz, DATABASE_URL ni .env yoki settings’da to‘g‘ri sozlang, keyin:
+
+FE integratsiya eslatmalari
+Template form: GET bilan to‘ldiring; PUT qilayotganda version ni yuboring. 409 bo‘lsa “Reload & Merge” oqimini ishga tushiring.
+TimeZone: UI lokal TZda ko‘rsatsin, serverga timeZone bilan yuboriladi; slotlar UTC bo‘lsa ham UI’da lokalga aylantiring.
+Exceptions: dateFrom/dateTo bilan listing; open/close modallaridan POST/DELETE.
+Slot preview: form o‘zgarishlarida query qiling yoki FE-da worker’da hisoblab ko‘rsatish mumkin; hozir backend endpoint tayyor.
+Quick Settings: Debounce bilan PUT qilishingiz mumkin yoki Save’ga bog‘lang.
+Booking actions:
+Pending item: Accept (mavjud oqim), Confirm (yangi endpoint), Reject/Cancel ham bor. Confirm idempotent xulq bilan.
+Konflikt bo‘lsa 409 → “Selected time overlaps…” banner.
+KPI/Schedule performance: Skeleton/empty state; xatolarni bannerda ko‘rsating.
+sifat tekshiruvlari
+Build/Lint: tahrirlangan fayllarda sintaksis xatosi yo‘q.
+Migrations: tutors uchun migration generatsiya qilindi; DB ulanish muammosi sabab lokal apply qilinmadi. Docker orqali apply qilishni tavsiya qildim.
+Unit tests: Repo’da mavjud aloqador testlar yo‘q; endpointlar uchun DRF schema bilan tekshirildi.
+Requirements coverage:
+
+Template GET/PUT + versioning: Done
+Exceptions GET/POST/DELETE: Done
+Slot preview: Done
+KPI header: Done (bazaviy)
+Schedule performance: Done (bazaviy)
+Quick settings: Done
+Current bookings list + actions: Done (accept/reject avval bor edi; confirm/cancel qo‘shildi)
+TZ-aware + UTC ISO + break/minAdvance/maxAdvance: Done
+Validations: Overlap/5-min granulyatsiya/allowed sets: Done
+Warning on affected bookings: Done (count qaytariladi)
+Next (ixtiyoriy, kichik yaxshilanishlar)
+KPI va Schedule Performance metrikalarini haqiqiy ma’lumotlar bilan boyitish (daromad proektsiyasi, utilization’ni availability bilan solishtirib hisoblash).
+Booking accept/confirm uchun Idempotency-Key header dedupe (Redis yoki DB orqali) — hozir confirm idempotent xulq bilan mos, ammo header-based dedupe qo‘shish mumkin.
+DST anomaliyalarini aniqlash va bildirgi ko‘rsatish (validatsiyada 02:00–03:00 o‘zgarishlari).
+Public availability’da faqat approved/under_review uchun cheklash siyosatini aniqlashtirish.
